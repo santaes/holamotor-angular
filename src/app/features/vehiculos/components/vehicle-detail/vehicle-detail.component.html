@@ -181,6 +181,57 @@
     </mat-card-content>
   </mat-card>
 
+  <mat-card class="repairs-card">
+    <mat-card-header>
+      <mat-card-title>
+        <mat-icon>build_circle</mat-icon>
+        {{ 'Reparaciones' | t }}
+      </mat-card-title>
+      <span class="spacer"></span>
+      <button mat-stroked-button color="primary" *ngIf="vehicle?.clienteId && reparacionesPendientes.length > 0" (click)="generarFacturaReparaciones()">
+        <mat-icon>receipt</mat-icon>
+        {{ 'Generar factura' | t }} ({{ reparacionesPendientes.length }} · {{ totalReparacionesPendientes | money }})
+      </button>
+      <button mat-stroked-button color="primary" (click)="openRepairDialog()">
+        <mat-icon>add</mat-icon>
+        {{ 'Añadir reparación' | t }}
+      </button>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="empty-maintenance" *ngIf="reparaciones.length === 0">
+        <mat-icon>handyman</mat-icon>
+        <p>{{ 'No hay reparaciones registradas para este vehículo' | t }}</p>
+      </div>
+
+      <div class="repair-list" *ngIf="reparaciones.length > 0">
+        <div class="repair-item" *ngFor="let r of reparaciones">
+          <div class="repair-main">
+            <div class="repair-title">
+              <strong>{{ r.descripcion }}</strong>
+              <mat-chip class="estado-chip" *ngIf="r.facturaNumero" [style.background]="'#e0e7ff'" [style.color]="'#3730a3'">
+                {{ 'Facturada' | t }}: {{ r.facturaNumero }}
+              </mat-chip>
+            </div>
+            <div class="repair-details">
+              <span>{{ formatDate(r.fecha) }}</span>
+              <span class="repair-price">{{ r.precio | money }}</span>
+            </div>
+            <div class="repair-notes" *ngIf="r.notas">{{ r.notas }}</div>
+          </div>
+          <div class="repair-actions">
+            <button mat-icon-button color="primary" (click)="openRepairDialog(r)">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteRepair(r)">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+      <p class="repair-hint" *ngIf="!vehicle?.clienteId">{{ 'Asigna un propietario para poder facturar las reparaciones' | t }}</p>
+    </mat-card-content>
+  </mat-card>
+
   <mat-card class="history-card">
     <mat-card-header>
       <mat-card-title>

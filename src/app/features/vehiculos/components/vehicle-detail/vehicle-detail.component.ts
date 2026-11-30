@@ -17,12 +17,17 @@ import { t } from '../../../../core/i18n/i18n';
 import { VehicleService } from '../../services/vehicle.service';
 import { VehicleWithOwner, VehicleProcedure } from '../../models/vehicle.model';
 import { RepairOrder } from '../../../orden-reparacion/models/order.model';
-import { Vehicle, VehicleMaintenance } from '../../../cliente/models/customer.model';
+import { Vehicle, VehicleMaintenance, VehicleRepair } from '../../../cliente/models/customer.model';
 import { CarDiagnosis } from '../../../cliente/models/diagnosis.model';
 import { DiagnosisService } from '../../../cliente/services/diagnosis.service';
 import { PdfService } from '../../../../core/services/pdf.service';
+import { Invoice, InvoiceItem } from '../../../facturacion/models/billing.model';
+import { BillingService } from '../../../facturacion/services/billing.service';
+import { SettingsService } from '../../../../core/services/settings.service';
+import { OrderService } from '../../../orden-reparacion/services/order.service';
 import { AssignVehicleDialogComponent } from '../assign-vehicle-dialog/assign-vehicle-dialog.component';
 import { VehicleMaintenanceDialogComponent, MaintenanceDialogData } from '../vehicle-maintenance-dialog/vehicle-maintenance-dialog.component';
+import { VehicleRepairDialogComponent, RepairDialogData } from '../vehicle-repair-dialog/vehicle-repair-dialog.component';
 
 @Component({
   selector: 'app-vehicle-detail',
@@ -60,6 +65,9 @@ export class VehicleDetailComponent implements OnInit {
     private vehicleService: VehicleService,
     private diagnosisService: DiagnosisService,
     private pdfService: PdfService,
+    private billingService: BillingService,
+    private settingsService: SettingsService,
+    private orderService: OrderService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar
   ) {}
@@ -280,14 +288,225 @@ export class VehicleDetailComponent implements OnInit {
     // Strip VehicleWithOwner-only fields before persisting
     const { customerName, customerEmail, customerPhone, orderCount, ...vehicle } = this.vehicle;
     const updated: Vehicle = { ...vehicle, mantenimientos: list };
+    this.persistVehicleUpdate(updated, t('Mantenimiento guardado'));
+  }
+
+  get reparaciones(): VehicleRepair[] {
+    return [...(this.vehicle?.reparaciones || [])].sort((a, b) => {
+      const fa = new Date(a.fecha).getTime();
+      const fb = new Date(b.fecha).getTime();
+      if (fb !== fa) return fb - fa;
+      return (a.id || 0) - (b.id || 0);
+    });
+  }
+
+  get reparacionesPendientes(): VehicleRepair[] {
+    return this.reparaciones.filter(r => !r.facturaId);
+  }
+
+  get totalReparacionesPendientes(): number {
+    return this.reparacionesPendientes.reduce((sum, r) => sum + (r.precio || 0), 0);
+  }
+
+  openRepairDialog(reparacion?: VehicleRepair): void {
+    if (!this.vehicle) return;
+    const data: RepairDialogData = { reparacion };
+    this.dialog
+      .open(VehicleRepairDialogComponent, { width: '520px', maxWidth: '95vw', data })
+      .afterClosed()
+      .subscribe((result?: VehicleRepair) => {
+        if (!result) return;
+        const list = [...(this.vehicle!.reparaciones || [])];
+        if (reparacion?.id != null) {
+          const idx = list.findIndex(r => r.id === reparacion.id);
+          const saved: VehicleRepair = { ...result, id: reparacion.id, ordenId: reparacion.ordenId, facturaId: reparacion.facturaId, facturaNumero: reparacion.facturaNumero };
+          if (idx !== -1) {
+            list[idx] = saved;
+          } else {
+            list.push(saved);
+          }
+          this.persistRepairs(list);
+          this.syncLinkedOrder(saved);
+        } else {
+          const maxId = list.reduce((max, r) => Math.max(max, r.id || 0), 0);
+          const saved: VehicleRepair = { ...result, id: maxId + 1 };
+          list.push(saved);
+          this.persistRepairs(list);
+          this.createLinkedOrder(saved);
+        }
+      });
+  }
+
+  deleteRepair(reparacion: VehicleRepair): void {
+    if (!this.vehicle) return;
+    if (!confirm(t('¿Eliminar esta reparación?'))) return;
+    const list = (this.vehicle.reparaciones || []).filter(r => r.id !== reparacion.id);
+    this.persistRepairs(list);
+    if (reparacion.ordenId) {
+      this.orderService.deleteOrder(reparacion.ordenId).subscribe({ error: () => {} });
+    }
+  }
+
+  /** Creates a completed repair order so the repair also appears in order history. */
+  private createLinkedOrder(repair: VehicleRepair): void {
+    if (!this.vehicle?.clienteId) return; // orders require an owner
+
+    this.orderService.getOrders().subscribe(orders => {
+      const year = new Date().getFullYear();
+      const prefix = `ORD-${year}-`;
+      const maxNum = orders.reduce((max, o) => {
+        if (!o.numeroOrden?.startsWith(prefix)) return max;
+        const n = parseInt(o.numeroOrden.slice(prefix.length), 10);
+        return isNaN(n) ? max : Math.max(max, n);
+      }, 0);
+
+      const fecha = repair.fecha ? new Date(repair.fecha) : new Date();
+      const order: RepairOrder = {
+        numeroOrden: `${prefix}${String(maxNum + 1).padStart(3, '0')}`,
+        clienteId: this.vehicle!.clienteId,
+        clienteNombre: this.vehicle!.customerName,
+        vehiculoId: this.vehicleId,
+        vehiculoInfo: `${this.vehicle!.marca} ${this.vehicle!.modelo} (${this.vehicle!.placa})`,
+        fechaIngreso: fecha,
+        estado: 'Entregado',
+        prioridad: 'Media',
+        descripcionProblema: repair.descripcion,
+        trabajoRealizado: repair.descripcion,
+        costoEstimado: repair.precio,
+        costoFinal: repair.precio,
+        aprobadoPorCliente: true,
+        aprobadoPorClienteFecha: fecha,
+        observaciones: repair.notas
+      };
+
+      this.orderService.createOrder(order).subscribe({
+        next: (created) => {
+          const list = (this.vehicle!.reparaciones || []).map(r =>
+            r.id === repair.id ? { ...r, ordenId: created.id } : r
+          );
+          this.persistRepairs(list);
+        },
+        error: () => {
+          this.snackBar.open(t('Reparación guardada, pero no se pudo crear la orden'), t('Cerrar'), { duration: 4000 });
+        }
+      });
+    });
+  }
+
+  /** Keeps the linked order in sync when a repair is edited. */
+  private syncLinkedOrder(repair: VehicleRepair): void {
+    if (!repair.ordenId) {
+      this.createLinkedOrder(repair);
+      return;
+    }
+    this.orderService.getOrderById(repair.ordenId).subscribe({
+      next: (order) => {
+        this.orderService.updateOrder(repair.ordenId!, {
+          ...order,
+          descripcionProblema: repair.descripcion,
+          trabajoRealizado: repair.descripcion,
+          costoEstimado: repair.precio,
+          costoFinal: order.pagos?.length ? order.costoFinal : repair.precio,
+          observaciones: repair.notas
+        }).subscribe({ error: () => {} });
+      },
+      error: () => {}
+    });
+  }
+
+  private persistRepairs(list: VehicleRepair[]): void {
+    if (!this.vehicle) return;
+    const { customerName, customerEmail, customerPhone, orderCount, ...vehicle } = this.vehicle;
+    const updated: Vehicle = { ...vehicle, reparaciones: list };
+    this.persistVehicleUpdate(updated, t('Reparación guardada'));
+  }
+
+  private persistVehicleUpdate(updated: Vehicle, successMsg: string): void {
     this.vehicleService.updateVehicle(this.customerId, this.vehicleId, updated).subscribe({
       next: () => {
-        this.snackBar.open(t('Mantenimiento guardado'), t('Cerrar'), { duration: 2000 });
+        this.snackBar.open(successMsg, t('Cerrar'), { duration: 2000 });
         this.loadData();
       },
       error: () => {
-        this.snackBar.open(t('Error al guardar mantenimiento'), t('Cerrar'), { duration: 3000 });
+        this.snackBar.open(t('Error al guardar'), t('Cerrar'), { duration: 3000 });
       }
+    });
+  }
+
+  /** Creates an invoice for the vehicle owner with all uninvoiced repairs. */
+  generarFacturaReparaciones(): void {
+    if (!this.vehicle?.clienteId || this.reparacionesPendientes.length === 0) return;
+
+    this.vehicleService.getCustomers().subscribe(customers => {
+      const customer = customers.find(c => c.id === this.vehicle!.clienteId);
+      const repairs = this.reparacionesPendientes;
+      const subtotal = Math.round(repairs.reduce((sum, r) => sum + (r.precio || 0), 0) * 100) / 100;
+      const taxRate = this.settingsService.value.taxRate;
+      const impuestos = Math.round(subtotal * taxRate) / 100;
+      const total = Math.round((subtotal + impuestos) * 100) / 100;
+      const now = new Date();
+      const vencimiento = new Date(now.getTime() + 30 * 86400000);
+
+      const items: InvoiceItem[] = repairs.map((r, i) => ({
+        id: i + 1,
+        descripcion: r.notas ? `${r.descripcion} — ${r.notas}` : r.descripcion,
+        cantidad: 1,
+        precioUnitario: r.precio,
+        subtotal: r.precio,
+        tipo: 'Servicio'
+      }));
+
+      this.billingService.getInvoices().subscribe(invoices => {
+        const year = now.getFullYear();
+        const prefix = `FAC-${year}-`;
+        const maxNum = invoices.reduce((max, inv) => {
+          if (!inv.numeroFactura?.startsWith(prefix)) return max;
+          const n = parseInt(inv.numeroFactura.slice(prefix.length), 10);
+          return isNaN(n) ? max : Math.max(max, n);
+        }, 0);
+        const numeroFactura = `${prefix}${String(maxNum + 1).padStart(3, '0')}`;
+
+        const invoice: Invoice = {
+          numeroFactura,
+          clienteId: this.vehicle!.clienteId,
+          clienteNombre: this.vehicle!.customerName,
+          clienteNif: (customer as any)?.nif || (customer as any)?.documento || undefined,
+          clienteDireccion: customer?.direccion || undefined,
+          clienteCiudad: customer?.ciudad || undefined,
+          clienteCodigoPostal: customer?.codigoPostal || undefined,
+          clienteTelefono: customer?.telefono || undefined,
+          clienteEmail: customer?.email || undefined,
+          fechaEmision: now,
+          fechaVencimiento: vencimiento,
+          estado: 'Enviada',
+          subtotal,
+          impuestos,
+          descuento: 0,
+          total,
+          metodoPago: undefined,
+          notas: `Reparaciones — ${this.vehicle!.marca} ${this.vehicle!.modelo} (${this.vehicle!.placa})`,
+          items,
+          pagos: []
+        };
+
+        this.billingService.createInvoice(invoice).subscribe({
+          next: (created) => {
+            const list = (this.vehicle!.reparaciones || []).map(r =>
+              repairs.includes(r)
+                ? { ...r, facturaId: created.id, facturaNumero: numeroFactura }
+                : r
+            );
+            this.persistRepairs(list);
+            this.snackBar.open(t('Factura') + ` ${numeroFactura} ` + t('creada'), t('Cerrar'), { duration: 3000 });
+            if (created.id) {
+              this.router.navigate(['/facturacion', created.id]);
+            }
+          },
+          error: () => {
+            this.snackBar.open(t('Error al crear factura'), t('Cerrar'), { duration: 3000 });
+          }
+        });
+      });
     });
   }
 

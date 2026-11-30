@@ -38,6 +38,17 @@ export interface VehicleMaintenance {
   notas?: string;
 }
 
+export interface VehicleRepair {
+  id?: number;
+  descripcion: string;
+  fecha: Date | string;
+  precio: number;
+  notas?: string;
+  ordenId?: number;
+  facturaId?: number;
+  facturaNumero?: string;
+}
+
 export interface Vehicle {
   id?: number;
   marca: string;
@@ -49,6 +60,7 @@ export interface Vehicle {
   kilometraje: number;
   clienteId: number;
   mantenimientos?: VehicleMaintenance[];
+  reparaciones?: VehicleRepair[];
 }
 
 export interface Communication {
