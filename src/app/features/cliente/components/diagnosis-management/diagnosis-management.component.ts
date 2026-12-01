@@ -108,9 +108,7 @@ export class DiagnosisManagementComponent implements OnInit {
     this.diagnosisForm.get('clienteId')?.valueChanges.subscribe(clientId => {
       const customer = this.customers.find(c => c.id === +clientId);
       this.selectedVehicles = customer?.vehiculos || [];
-      if (customer) {
-        this.diagnosisForm.patchValue({ vehiculoId: '' }, { emitEvent: false });
-      }
+      this.diagnosisForm.patchValue({ vehiculoId: '' }, { emitEvent: false });
     });
   }
 
@@ -243,7 +241,11 @@ export class DiagnosisManagementComponent implements OnInit {
 
       const formValue = this.diagnosisForm.value;
       const customer = this.customers.find(c => c.id === +formValue.clienteId);
-      const vehicle = this.selectedVehicles.find(v => v.id === +formValue.vehiculoId);
+      // Vehicles only exist within a customer — ignore a stale vehiculoId
+      // when no customer is selected, otherwise it collides with other cars.
+      const vehicle = formValue.clienteId
+        ? this.selectedVehicles.find(v => v.id === +formValue.vehiculoId)
+        : undefined;
 
       const diagnosis: CarDiagnosis = {
         fecha: new Date(),
@@ -257,8 +259,9 @@ export class DiagnosisManagementComponent implements OnInit {
         notas: formValue.notas,
         clienteId: formValue.clienteId ? +formValue.clienteId : undefined,
         clienteNombre: customer ? `${customer.nombre} ${customer.apellido}` : undefined,
-        vehiculoId: formValue.vehiculoId ? +formValue.vehiculoId : undefined,
-        vehiculoInfo: vehicle ? `${vehicle.marca} ${vehicle.modelo} (${vehicle.anio})` : undefined
+        vehiculoId: vehicle ? vehicle.id : undefined,
+        vehiculoInfo: vehicle ? `${vehicle.marca} ${vehicle.modelo} (${vehicle.anio})` : undefined,
+        vehiculoPlaca: vehicle?.placa
       };
 
       this.diagnosisService.createDiagnosis(diagnosis).subscribe({
@@ -313,7 +316,9 @@ export class DiagnosisManagementComponent implements OnInit {
     if (!this.translatedText) return;
     const formValue = this.diagnosisForm.value;
     const customer = this.customers.find(c => c.id === +formValue.clienteId);
-    const vehicle = this.selectedVehicles.find(v => v.id === +formValue.vehiculoId);
+    const vehicle = formValue.clienteId
+      ? this.selectedVehicles.find(v => v.id === +formValue.vehiculoId)
+      : undefined;
     this.diagnosisToPrint = {
       fecha: new Date(),
       titulo: formValue.titulo || 'Diagnóstico',

@@ -80,6 +80,14 @@ export class NotificationService {
   }
 
   private refresh(): void {
+    try {
+      this.buildNotifications();
+    } catch (err) {
+      console.error('Notification refresh failed:', err);
+    }
+  }
+
+  private buildNotifications(): void {
     const s = this.settings.value;
     const list: Omit<AppNotification, 'read'>[] = [...this.syncEvents];
     const today = new Date().toDateString();

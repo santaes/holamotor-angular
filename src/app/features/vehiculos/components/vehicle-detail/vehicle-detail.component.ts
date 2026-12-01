@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -11,6 +11,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { Subscription } from 'rxjs';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MoneyPipe } from '../../../../core/pipes/money.pipe';
 import { t } from '../../../../core/i18n/i18n';
@@ -49,13 +50,14 @@ import { VehicleRepairDialogComponent, RepairDialogData } from '../vehicle-repai
   templateUrl: './vehicle-detail.component.html',
   styleUrls: ['./vehicle-detail.component.css']
 })
-export class VehicleDetailComponent implements OnInit {
+export class VehicleDetailComponent implements OnInit, OnDestroy {
   vehicle: VehicleWithOwner | null = null;
   procedures: VehicleProcedure[] = [];
   diagnoses: CarDiagnosis[] = [];
   isLoading = true;
   isUploadingDiagnosis = false;
   expandedDiagnoses = new Set<number>();
+  private diagnosesSub?: Subscription;
   customerId!: number;
   vehicleId!: number;
 
@@ -162,15 +164,27 @@ export class VehicleDetailComponent implements OnInit {
   }
 
   private loadDiagnoses(): void {
-    this.diagnosisService.getDiagnoses().subscribe({
+    this.diagnosesSub?.unsubscribe();
+    this.diagnosesSub = this.diagnosisService.getDiagnoses().subscribe({
       next: (all) => {
+        // Prefer plate matching: vehicle ids are only unique per customer,
+        // so the same id can belong to different cars across owners.
         this.diagnoses = all
-          .filter(d => d.vehiculoId === this.vehicleId &&
-            (this.customerId ? d.clienteId === this.customerId : !d.clienteId))
+          .filter(d => {
+            if (d.vehiculoPlaca) {
+              return d.vehiculoPlaca === this.vehicle?.placa;
+            }
+            return d.vehiculoId === this.vehicleId &&
+              (this.customerId ? d.clienteId === this.customerId : !d.clienteId);
+          })
           .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
       },
       error: () => {}
     });
+  }
+
+  ngOnDestroy(): void {
+    this.diagnosesSub?.unsubscribe();
   }
 
   onDiagnosisFileSelected(event: Event): void {
@@ -202,19 +216,26 @@ export class VehicleDetailComponent implements OnInit {
           clienteId: this.customerId || undefined,
           clienteNombre: this.vehicle?.customerName || undefined,
           vehiculoId: this.vehicleId,
-          vehiculoInfo: this.vehicle ? `${this.vehicle.marca} ${this.vehicle.modelo} (${this.vehicle.anio})` : undefined
+          vehiculoInfo: this.vehicle ? `${this.vehicle.marca} ${this.vehicle.modelo} (${this.vehicle.anio})` : undefined,
+          vehiculoPlaca: this.vehicle?.placa
         };
-        this.diagnosisService.createDiagnosis(diagnosis).subscribe({
-          next: () => {
-            this.isUploadingDiagnosis = false;
-            this.snackBar.open(t('Diagnóstico subido'), t('Cerrar'), { duration: 3000 });
-            this.loadDiagnoses();
-          },
-          error: () => {
-            this.isUploadingDiagnosis = false;
-            this.snackBar.open(t('Error al guardar diagnóstico'), t('Cerrar'), { duration: 3000 });
-          }
-        });
+        try {
+          this.diagnosisService.createDiagnosis(diagnosis).subscribe({
+            next: () => {
+              this.isUploadingDiagnosis = false;
+              this.snackBar.open(t('Diagnóstico subido'), t('Cerrar'), { duration: 3000 });
+              this.loadDiagnoses();
+            },
+            error: () => {
+              this.isUploadingDiagnosis = false;
+              this.snackBar.open(t('Error al guardar diagnóstico'), t('Cerrar'), { duration: 3000 });
+            }
+          });
+        } catch (err) {
+          console.error('Error saving diagnosis:', err);
+          this.isUploadingDiagnosis = false;
+          this.snackBar.open(t('Error al guardar diagnóstico'), t('Cerrar'), { duration: 3000 });
+        }
       },
       error: () => {
         this.isUploadingDiagnosis = false;

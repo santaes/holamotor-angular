@@ -4,6 +4,7 @@ export interface CarDiagnosis {
   clienteNombre?: string;
   vehiculoId?: number;
   vehiculoInfo?: string;
+  vehiculoPlaca?: string;
   fecha: Date;
   titulo: string;
   pdfFilename: string;

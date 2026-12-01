@@ -94,7 +94,7 @@ export class StorageService {
     } else {
       localStorage.setItem(this.prefix + key, JSON.stringify(value));
     }
-    this.changes$.next(key);
+    this.notify(key);
   }
 
   removeItem(key: string): void {
@@ -104,7 +104,16 @@ export class StorageService {
     } else {
       localStorage.removeItem(this.prefix + key);
     }
-    this.changes$.next(key);
+    this.notify(key);
+  }
+
+  /** A throwing subscriber must not break the save operation or starve the rest. */
+  private notify(key: string): void {
+    try {
+      this.changes$.next(key);
+    } catch (err) {
+      console.error(`changes$ subscriber failed for "${key}":`, err);
+    }
   }
 
   clear(): void {
@@ -186,7 +195,7 @@ export class StorageService {
   /** Remote events arrive outside Angular's zone; re-enter it so views refresh. */
   private emitRemote(key: string): void {
     this.zone.run(() => {
-      this.changes$.next(key);
+      this.notify(key);
       this.remoteChanges$.next(key);
     });
   }
