@@ -1,0 +1,14 @@
+.payments-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.payments-header .spacer {
+  flex: 1;
+}
+
+.payments-total {
+  color: var(--hm-text-2, #64748b);
+}

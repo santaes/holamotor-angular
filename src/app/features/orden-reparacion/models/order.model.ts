@@ -53,4 +53,5 @@ export interface Payment {
   metodo: 'Efectivo' | 'Tarjeta' | 'Transferencia' | 'Cheque';
   fecha: Date;
   referencia?: string;
+  notas?: string;
 }

@@ -760,5 +760,8 @@ export const uk: Record<string, string> = {
   "Próximo cambio (manual)": "Наступна заміна (вручну)",
   "Próximo cambio a los (km)": "Наступна заміна на пробігу (км)",
   "O a la fecha": "Або до дати",
-  "Precio": "Ціна"
+  "Precio": "Ціна",
+  "Total pagado": "Всього сплачено",
+  "Registrar pago": "Зареєструвати платіж",
+  "Pago guardado": "Платіж збережено"
 };

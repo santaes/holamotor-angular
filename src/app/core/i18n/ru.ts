@@ -760,5 +760,8 @@ export const ru: Record<string, string> = {
   "Próximo cambio (manual)": "Следующая замена (вручную)",
   "Próximo cambio a los (km)": "Следующая замена на пробеге (км)",
   "O a la fecha": "Или к дате",
-  "Precio": "Цена"
+  "Precio": "Цена",
+  "Total pagado": "Всего оплачено",
+  "Registrar pago": "Зарегистрировать платёж",
+  "Pago guardado": "Платёж сохранён"
 };

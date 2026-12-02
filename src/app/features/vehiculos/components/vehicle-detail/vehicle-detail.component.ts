@@ -11,7 +11,7 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Subscription } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MoneyPipe } from '../../../../core/pipes/money.pipe';
 import { t } from '../../../../core/i18n/i18n';
@@ -372,7 +372,7 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
   private createLinkedOrder(repair: VehicleRepair): void {
     if (!this.vehicle?.clienteId) return; // orders require an owner
 
-    this.orderService.getOrders().subscribe(orders => {
+    this.orderService.getOrders().pipe(take(1)).subscribe(orders => {
       const year = new Date().getFullYear();
       const prefix = `ORD-${year}-`;
       const maxNum = orders.reduce((max, o) => {
@@ -458,7 +458,7 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
   generarFacturaReparaciones(): void {
     if (!this.vehicle?.clienteId || this.reparacionesPendientes.length === 0) return;
 
-    this.vehicleService.getCustomers().subscribe(customers => {
+    this.vehicleService.getCustomers().pipe(take(1)).subscribe(customers => {
       const customer = customers.find(c => c.id === this.vehicle!.clienteId);
       const repairs = this.reparacionesPendientes;
       const subtotal = Math.round(repairs.reduce((sum, r) => sum + (r.precio || 0), 0) * 100) / 100;
@@ -477,7 +477,7 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
         tipo: 'Servicio'
       }));
 
-      this.billingService.getInvoices().subscribe(invoices => {
+      this.billingService.getInvoices().pipe(take(1)).subscribe(invoices => {
         const year = now.getFullYear();
         const prefix = `FAC-${year}-`;
         const maxNum = invoices.reduce((max, inv) => {

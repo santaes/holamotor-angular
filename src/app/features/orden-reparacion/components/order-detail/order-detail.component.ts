@@ -4,7 +4,6 @@ import { MatTableModule } from '@angular/material/table';
 import { CommonModule } from '@angular/common';
 import { t } from '../../../../core/i18n/i18n';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { RepairOrder } from '../../models/order.model';
 import { OrderService } from '../../services/order.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
@@ -12,8 +11,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MoneyPipe } from '../../../../core/pipes/money.pipe';
+import { Payment, RepairOrder } from '../../models/order.model';
+import { InvoicePaymentDialogComponent } from '../../../facturacion/components/invoice-payment-dialog/invoice-payment-dialog.component';
 
 @Component({
   selector: 'app-order-detail',
@@ -41,7 +43,8 @@ export class OrderDetailComponent implements OnInit {
     private route: ActivatedRoute,
     public router: Router,
     private orderService: OrderService,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog
   ) {}
 
   ngOnInit(): void {
@@ -85,6 +88,55 @@ export class OrderDetailComponent implements OnInit {
         }
       });
     }
+  }
+
+  paymentColumns = ['monto', 'metodo', 'fecha', 'referencia', 'acciones'];
+
+  get totalPagado(): number {
+    return (this.order?.pagos || []).reduce((sum, p) => sum + (p.monto || 0), 0);
+  }
+
+  openPaymentDialog(payment?: Payment): void {
+    if (!this.order?.id) return;
+    this.dialog
+      .open(InvoicePaymentDialogComponent, { width: '480px', maxWidth: '95vw', data: payment })
+      .afterClosed()
+      .subscribe((result?: Payment) => {
+        if (!result) return;
+        const pagos = [...(this.order!.pagos || [])];
+        if (payment?.id != null) {
+          const idx = pagos.findIndex(p => p.id === payment.id);
+          const saved = { ...result, id: payment.id };
+          if (idx !== -1) {
+            pagos[idx] = saved;
+          } else {
+            pagos.push(saved);
+          }
+        } else {
+          const maxId = pagos.reduce((max, p) => Math.max(max, p.id || 0), 0);
+          pagos.push({ ...result, id: maxId + 1 });
+        }
+        this.persistOrder({ ...this.order!, pagos });
+      });
+  }
+
+  deletePayment(payment: Payment): void {
+    if (!this.order?.id || payment.id == null) return;
+    if (!confirm(t('¿Eliminar este pago?'))) return;
+    const pagos = (this.order.pagos || []).filter(p => p.id !== payment.id);
+    this.persistOrder({ ...this.order, pagos });
+  }
+
+  private persistOrder(updated: RepairOrder): void {
+    this.orderService.updateOrder(this.order!.id!, updated).subscribe({
+      next: () => {
+        this.snackBar.open(t('Pago guardado'), t('Cerrar'), { duration: 2000 });
+        this.loadOrder(this.order!.id!);
+      },
+      error: () => {
+        this.snackBar.open(t('Error al guardar'), t('Cerrar'), { duration: 3000 });
+      }
+    });
   }
 
   getEstadoColor(estado: string): string {
