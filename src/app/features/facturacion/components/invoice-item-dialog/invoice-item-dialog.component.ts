@@ -53,7 +53,7 @@ export class InvoiceItemDialogComponent {
     }
     const v = this.form.getRawValue();
     const item: InvoiceItem = {
-      descripcion: v.descripcion.trim(),
+      descripcion: (v.descripcion ?? '').trim(),
       cantidad: Number(v.cantidad),
       precioUnitario: Number(v.precioUnitario),
       subtotal: Number(v.cantidad) * Number(v.precioUnitario),

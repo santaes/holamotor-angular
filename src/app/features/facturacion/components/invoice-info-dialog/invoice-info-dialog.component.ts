@@ -143,8 +143,8 @@ export class InvoiceInfoDialogComponent {
     const result: InvoiceInfoResult = {
       estado: v.estado as Invoice['estado'],
       metodoPago: (v.metodoPago || undefined) as Invoice['metodoPago'],
-      fechaEmision: new Date(v.fechaEmision),
-      fechaVencimiento: new Date(v.fechaVencimiento),
+      fechaEmision: new Date(v.fechaEmision ?? ''),
+      fechaVencimiento: new Date(v.fechaVencimiento ?? ''),
       fechaPago: v.fechaPago ? new Date(v.fechaPago) : undefined,
       descuento: Number(v.descuento) || 0,
       notas: v.notas?.trim() || undefined

@@ -58,7 +58,7 @@ export class VehicleDialogComponent {
       modeloCtrl.valueChanges.pipe(startWith(''))
     ]).pipe(
       map(([make, model]) => {
-        const match = this.carCatalog.findMake(make);
+        const match = this.carCatalog.findMake(make ?? '');
         return match ? this.filterOptions(match.models, model) : [];
       })
     );
@@ -88,15 +88,15 @@ export class VehicleDialogComponent {
       return;
     }
     const v = this.form.getRawValue();
-    const marca = v.marca.trim();
-    const modelo = v.modelo.trim();
+    const marca = (v.marca ?? '').trim();
+    const modelo = (v.modelo ?? '').trim();
     const make = this.carCatalog.findMake(marca);
     const canonicalModel = make?.models.find(m => m.toLowerCase() === modelo.toLowerCase());
     const vehicle: Vehicle = {
       marca: make?.name ?? marca,
       modelo: canonicalModel ?? modelo,
       anio: Number(v.anio),
-      placa: v.placa.trim().toUpperCase(),
+      placa: (v.placa ?? '').trim().toUpperCase(),
       vin: v.vin?.trim() || '',
       color: v.color?.trim() || '',
       kilometraje: Number(v.kilometraje),

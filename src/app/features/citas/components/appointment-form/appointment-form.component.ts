@@ -55,8 +55,8 @@ export class AppointmentFormComponent implements OnInit {
   pageTitle = 'Nueva Cita';
   
   // Autocomplete observables
-  filteredCustomers$: Observable<any[]>;
-  filteredVehicles$: Observable<any[]>;
+  filteredCustomers$!: Observable<any[]>;
+  filteredVehicles$!: Observable<any[]>;
   
   // Recurring appointment options
   isRecurring = false;

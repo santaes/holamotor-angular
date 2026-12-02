@@ -115,7 +115,7 @@ export class InvoicePaymentDialogComponent {
     const payment: InvoicePayment = {
       monto: Number(v.monto),
       metodo: v.metodo as InvoicePayment['metodo'],
-      fecha: new Date(v.fecha),
+      fecha: new Date(v.fecha ?? ''),
       referencia: v.referencia?.trim() || undefined,
       notas: v.notas?.trim() || undefined
     };

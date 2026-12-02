@@ -124,10 +124,11 @@ export class OrderDetailComponent implements OnInit {
 
   approveOrder(): void {
     if (this.order?.id) {
-      this.orderService.approveOrder(this.order.id).subscribe({
+      const orderId = this.order.id;
+      this.orderService.approveOrder(orderId).subscribe({
         next: () => {
           this.snackBar.open(t('Orden aprobada'), t('Cerrar'), { duration: 3000 });
-          this.loadOrder(this.order.id!);
+          this.loadOrder(orderId);
         },
         error: (error) => {
           console.error('Error approving order:', error);

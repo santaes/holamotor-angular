@@ -54,9 +54,9 @@ export class CommunicationDialogComponent {
     const v = this.form.getRawValue();
     const communication: Communication = {
       tipo: v.tipo as 'Llamada' | 'Email' | 'SMS' | 'WhatsApp',
-      fecha: new Date(v.fecha),
-      asunto: v.asunto.trim(),
-      mensaje: v.mensaje.trim(),
+      fecha: new Date(v.fecha ?? ''),
+      asunto: (v.asunto ?? '').trim(),
+      mensaje: (v.mensaje ?? '').trim(),
       clienteId: 0 // Will be set by parent
     };
     this.dialogRef.close(communication);

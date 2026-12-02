@@ -141,7 +141,7 @@ export class VehicleDetailComponent implements OnInit, OnDestroy {
     if (m.proximoCambioFecha) {
       const dias = Math.ceil((new Date(m.proximoCambioFecha).getTime() - Date.now()) / 86400000);
       if (dias <= 0) return 'vencido';
-      if (dias <= 30) return estado === 'vencido' ? estado : 'proximo';
+      if (dias <= 30) estado = 'proximo';
       if (estado === null) estado = 'ok';
     }
     return estado;

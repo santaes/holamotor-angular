@@ -61,7 +61,7 @@ export class QuickCustomerDialogComponent {
       modeloCtrl.valueChanges.pipe(startWith(''))
     ]).pipe(
       map(([make, model]) => {
-        const match = this.carCatalog.findMake(make);
+        const match = this.carCatalog.findMake(make ?? '');
         return match ? this.filterOptions(match.models, model) : [];
       })
     );

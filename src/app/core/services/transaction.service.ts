@@ -69,7 +69,7 @@ export class TransactionService {
       'InventoryService': (window as any).inventoryService,
       'DiagnosisService': (window as any).diagnosisService
     };
-    return services[serviceName];
+    return (services as Record<string, any>)[serviceName];
   }
 
   private rollbackOperations(operations: { service: any; method: string; params: any[]; result: any }[]): void {

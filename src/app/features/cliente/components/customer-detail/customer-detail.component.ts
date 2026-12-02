@@ -121,12 +121,13 @@ export class CustomerDetailComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((vehicle: Vehicle) => {
       if (vehicle && this.customer?.id) {
-        vehicle.clienteId = this.customer.id;
-        this.customerService.addVehicle(this.customer.id, vehicle).subscribe({
+        const customerId = this.customer.id;
+        vehicle.clienteId = customerId;
+        this.customerService.addVehicle(customerId, vehicle).subscribe({
           next: () => {
             // getCustomerVehicles returns the live array — the service push already
             // updated it, so re-fetch instead of pushing a second copy.
-            this.loadCustomerData(this.customer!.id);
+            this.loadCustomerData(customerId);
             this.snackBar.open(t('Vehículo agregado exitosamente'), t('Cerrar'), { duration: 3000 });
           },
           error: (error) => {
@@ -146,10 +147,11 @@ export class CustomerDetailComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((communication: Communication) => {
       if (communication && this.customer?.id) {
-        communication.clienteId = this.customer.id;
-        this.customerService.addCommunication(this.customer.id, communication).subscribe({
+        const customerId = this.customer.id;
+        communication.clienteId = customerId;
+        this.customerService.addCommunication(customerId, communication).subscribe({
           next: () => {
-            this.loadCustomerData(this.customer!.id);
+            this.loadCustomerData(customerId);
             this.snackBar.open(t('Comunicación agregada exitosamente'), t('Cerrar'), { duration: 3000 });
           },
           error: (error) => {
@@ -196,9 +198,10 @@ export class CustomerDetailComponent implements OnInit {
         uploadDate: new Date(),
         tipo: 'PDF'
       };
-      this.customerService.addDocument(this.customer.id, document).subscribe({
+      const customerId = this.customer.id;
+      this.customerService.addDocument(customerId, document).subscribe({
         next: () => {
-          this.loadCustomerData(this.customer!.id);
+          this.loadCustomerData(customerId);
           this.snackBar.open(t('Documento agregado exitosamente'), t('Cerrar'), { duration: 3000 });
         },
         error: (error) => {
