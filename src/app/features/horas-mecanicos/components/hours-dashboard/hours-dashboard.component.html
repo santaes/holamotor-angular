@@ -1,0 +1,101 @@
+<div class="hours-container">
+  <div class="header-section">
+    <div>
+      <h1>{{ 'Horas de mecánicos' | t }}</h1>
+      <p>{{ 'Combina las horas de las órdenes de reparación con registros manuales.' | t }}</p>
+    </div>
+    <mat-card class="total-card">
+      <span>{{ 'Total general' | t }}</span>
+      <strong>{{ totalHours | number:'1.2-2' }} h</strong>
+    </mat-card>
+  </div>
+
+  <div class="content-grid">
+    <mat-card class="form-card">
+      <h2>{{ 'Registrar horas' | t }}</h2>
+      <form [formGroup]="form" (ngSubmit)="addEntry()">
+        <div class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Mecánico' | t }}</mat-label>
+            <input matInput type="number" min="1" formControlName="mecanicoId" required>
+            <mat-error *ngIf="form.get('mecanicoId')?.hasError('required')">{{ 'Obligatorio' | t }}</mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Nombre del mecánico' | t }}</mat-label>
+            <input matInput formControlName="mecanicoNombre" required>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Fecha' | t }}</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="fecha" required>
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Horas' | t }}</mat-label>
+            <input matInput type="number" min="0.25" max="24" step="0.25" formControlName="horas" required>
+          </mat-form-field>
+        </div>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'Descripción del trabajo' | t }}</mat-label>
+          <textarea matInput rows="3" formControlName="descripcion" required></textarea>
+        </mat-form-field>
+        <button mat-raised-button color="primary" type="submit">
+          <mat-icon>schedule</mat-icon>
+          {{ 'Agregar horas' | t }}
+        </button>
+      </form>
+    </mat-card>
+
+    <mat-card class="summary-card">
+      <div class="section-heading">
+        <h2>{{ 'Resumen por mecánico' | t }}</h2>
+        <button mat-button *ngIf="selectedMechanicId" (click)="selectMechanic(0)">{{ 'Ver todos' | t }}</button>
+      </div>
+      <div class="summary-list" *ngIf="summaries.length; else noSummary">
+        <button class="summary-row" *ngFor="let item of summaries" [class.selected]="selectedMechanicId === item.mecanicoId" (click)="selectMechanic(item.mecanicoId)">
+          <span class="mechanic-name">{{ item.mecanicoNombre }}</span>
+          <span class="mechanic-hours">{{ item.horas | number:'1.2-2' }} h</span>
+          <small>{{ item.registrosOrdenes }} {{ 'de órdenes' | t }} · {{ item.registrosManuales }} {{ 'manuales' | t }}</small>
+        </button>
+      </div>
+      <ng-template #noSummary>
+        <div class="empty-state"><mat-icon>engineering</mat-icon><p>{{ 'No hay horas registradas' | t }}</p></div>
+      </ng-template>
+    </mat-card>
+  </div>
+
+  <mat-card class="records-card">
+    <h2>{{ 'Detalle de horas' | t }}</h2>
+    <table mat-table [dataSource]="displayedRecords" *ngIf="displayedRecords.length; else noRecords">
+      <ng-container matColumnDef="mecanicoNombre">
+        <th mat-header-cell *matHeaderCellDef>{{ 'Mecánico' | t }}</th>
+        <td mat-cell *matCellDef="let record">{{ record.mecanicoNombre }}</td>
+      </ng-container>
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef>{{ 'Fecha' | t }}</th>
+        <td mat-cell *matCellDef="let record">{{ record.fecha | date:'dd/MM/yyyy' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="descripcion">
+        <th mat-header-cell *matHeaderCellDef>{{ 'Descripción' | t }}</th>
+        <td mat-cell *matCellDef="let record">{{ record.descripcion }}</td>
+      </ng-container>
+      <ng-container matColumnDef="horas">
+        <th mat-header-cell *matHeaderCellDef>{{ 'Horas' | t }}</th>
+        <td mat-cell *matCellDef="let record"><strong>{{ record.horas | number:'1.2-2' }} h</strong></td>
+      </ng-container>
+      <ng-container matColumnDef="origen">
+        <th mat-header-cell *matHeaderCellDef>{{ 'Origen' | t }}</th>
+        <td mat-cell *matCellDef="let record">{{ record.origen | t }}</td>
+      </ng-container>
+      <ng-container matColumnDef="acciones">
+        <th mat-header-cell *matHeaderCellDef>{{ 'Acciones' | t }}</th>
+        <td mat-cell *matCellDef="let record">
+          <button mat-icon-button color="warn" *ngIf="record.editable" (click)="deleteEntry(record)" [attr.aria-label]="'Eliminar' | t"><mat-icon>delete</mat-icon></button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+    <ng-template #noRecords><div class="empty-state"><mat-icon>schedule</mat-icon><p>{{ 'No hay registros de horas' | t }}</p></div></ng-template>
+  </mat-card>
+</div>

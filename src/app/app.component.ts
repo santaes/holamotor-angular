@@ -49,6 +49,7 @@ export class AppComponent implements OnDestroy {
     { icon: 'groups', label: 'Clientes', route: '/clientes' },
     { icon: 'directions_car', label: 'Vehículos', route: '/vehiculos' },
     { icon: 'build_circle', label: 'Órdenes de Reparación', route: '/ordenes' },
+    { icon: 'schedule', label: 'Horas de mecánicos', route: '/horas-mecanicos' },
     { icon: 'inventory_2', label: 'Inventario', route: '/inventario' },
     { icon: 'receipt_long', label: 'Facturación', route: '/facturacion' },
     { icon: 'event', label: 'Citas', route: '/citas' },

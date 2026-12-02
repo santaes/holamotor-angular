@@ -49,17 +49,14 @@ describe('OrderService', () => {
     clienteNombre: 'Sofia Hernandez',
     vehiculoId: 20,
     vehiculoInfo: 'Renault Megane 2017',
-    fechaEntrada: new Date(),
-    estado: 'Presupuesto',
+    fechaIngreso: new Date(),
+    estado: 'En Progreso',
     prioridad: 'Media',
     descripcionProblema: 'Fallo intermitente en arranque',
-    kilometrajeEntrada: 120000,
-    nivelCombustible: '1/2',
-    elementos: [],
-    manoDeObra: [],
-    subtotal: 0,
-    impuestos: 0,
-    total: 0,
+    costoEstimado: 0,
+    aprobadoPorCliente: false,
+    labor: [],
+    partesUsadas: [],
     version: 1
   });
 
@@ -89,17 +86,46 @@ describe('OrderService', () => {
     const order = createSampleOrder();
     const created = await firstValueFrom(service.createOrder(order));
 
-    const approved = await firstValueFrom(service.updateOrderStatus(created.id!, 'Aprobada'));
-    expect(approved.estado).toBe('Aprobada');
+    const inProgress = await firstValueFrom(service.updateOrderStatus(created.id!, 'En Progreso'));
+    expect(inProgress.estado).toBe('En Progreso');
 
-    const inProgress = await firstValueFrom(service.updateOrderStatus(created.id!, 'En Reparación'));
-    expect(inProgress.estado).toBe('En Reparación');
+    const waiting = await firstValueFrom(service.updateOrderStatus(created.id!, 'Esperando Partes'));
+    expect(waiting.estado).toBe('Esperando Partes');
 
-    const finished = await firstValueFrom(service.updateOrderStatus(created.id!, 'Terminada'));
-    expect(finished.estado).toBe('Terminada');
+    const ready = await firstValueFrom(service.updateOrderStatus(created.id!, 'Listo'));
+    expect(ready.estado).toBe('Listo');
 
-    const delivered = await firstValueFrom(service.updateOrderStatus(created.id!, 'Entregada'));
-    expect(delivered.estado).toBe('Entregada');
+    const delivered = await firstValueFrom(service.updateOrderStatus(created.id!, 'Entregado'));
+    expect(delivered.estado).toBe('Entregado');
+  });
+
+  it('should preserve manually added labor and parts', async () => {
+    const order = createSampleOrder();
+    const created = await firstValueFrom(service.createOrder(order));
+    const updated: RepairOrder = {
+      ...created,
+      labor: [{
+        mecanicoId: 1,
+        mecanicoNombre: 'Mecánico Principal',
+        descripcion: 'Cambio de aceite',
+        horas: 1.5,
+        tarifaPorHora: 40,
+        subtotal: 60,
+        fecha: new Date()
+      }],
+      partesUsadas: [{
+        parteId: 1,
+        nombre: 'Filtro de aceite',
+        cantidad: 2,
+        precioUnitario: 10,
+        subtotal: 20
+      }]
+    };
+
+    const saved = await firstValueFrom(service.updateOrder(created.id!, updated));
+
+    expect(saved.labor?.[0].descripcion).toBe('Cambio de aceite');
+    expect(saved.partesUsadas?.[0].nombre).toBe('Filtro de aceite');
   });
 
   it('should support optimistic locking when updating an order', async () => {
@@ -116,6 +142,37 @@ describe('OrderService', () => {
     await expect(
       firstValueFrom(service.updateOrder(created.id!, { ...updated, prioridad: 'Baja' }, 1))
     ).rejects.toThrow('La orden ha sido modificada por otro usuario');
+  });
+
+  it('should filter orders by mechanic', async () => {
+    const first = { ...createSampleOrder(), mecanicoAsignado: 1 };
+    const second = { ...createSampleOrder(), numeroOrden: 'ORD-2026-002', mecanicoAsignado: 2 };
+    await firstValueFrom(service.createOrder(first));
+    await firstValueFrom(service.createOrder(second));
+
+    const orders = await firstValueFrom(service.getOrdersByMechanic(1));
+    expect(orders).toHaveLength(1);
+    expect(orders[0].mecanicoAsignado).toBe(1);
+  });
+
+  it('should approve an order in a valid state', async () => {
+    const order = createSampleOrder();
+    const created = await firstValueFrom(service.createOrder(order));
+
+    const approved = await firstValueFrom(service.approveOrder(created.id!));
+    expect(approved.aprobadoPorCliente).toBe(true);
+    expect(approved.aprobadoPorClienteFecha).toBeDefined();
+    expect(approved.estado).toBe('En Progreso');
+  });
+
+  it('should reject approval of a delivered order', async () => {
+    const order = createSampleOrder();
+    const created = await firstValueFrom(service.createOrder(order));
+    await firstValueFrom(service.updateOrderStatus(created.id!, 'Entregado'));
+
+    await expect(firstValueFrom(service.approveOrder(created.id!))).rejects.toThrow(
+      'La orden debe estar en estado Pendiente o En Progreso para ser aprobada'
+    );
   });
 
   it('should delete a repair order', async () => {

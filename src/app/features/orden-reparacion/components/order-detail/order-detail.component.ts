@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { CommonModule } from '@angular/common';
@@ -9,12 +10,17 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MoneyPipe } from '../../../../core/pipes/money.pipe';
-import { Payment, RepairOrder } from '../../models/order.model';
+import { Payment, RepairOrder, OrderLabor, OrderPart } from '../../models/order.model';
+import { InventoryService } from '../../../inventario/services/inventory.service';
+import { InventoryItem } from '../../../inventario/models/inventory.model';
 import { InvoicePaymentDialogComponent } from '../../../facturacion/components/invoice-payment-dialog/invoice-payment-dialog.component';
 
 @Component({
@@ -22,6 +28,10 @@ import { InvoicePaymentDialogComponent } from '../../../facturacion/components/i
   standalone: true,
   imports: [CommonModule,
     RouterModule,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
     MatButtonModule,
     MatIconModule,
     MatCardModule,
@@ -38,16 +48,39 @@ export class OrderDetailComponent implements OnInit {
   order: RepairOrder | null = null;
   isLoading = true;
   selectedTab = 0;
+  laborForm: FormGroup;
+  partForm: FormGroup;
+  inventoryItems: InventoryItem[] = [];
 
   constructor(
     private route: ActivatedRoute,
     public router: Router,
     private orderService: OrderService,
     private snackBar: MatSnackBar,
-    private dialog: MatDialog
-  ) {}
+    private dialog: MatDialog,
+    private fb: FormBuilder,
+    private inventoryService: InventoryService
+  ) {
+    this.laborForm = this.fb.group({
+      mecanicoId: [null, [Validators.required, Validators.min(1)]],
+      mecanicoNombre: ['', Validators.required],
+      descripcion: ['', Validators.required],
+      horas: [null, [Validators.required, Validators.min(0.25)]],
+      tarifaPorHora: [0, [Validators.required, Validators.min(0)]],
+      fecha: [new Date().toISOString().slice(0, 10), Validators.required]
+    });
+    this.partForm = this.fb.group({
+      parteId: [null],
+      nombre: ['', Validators.required],
+      cantidad: [1, [Validators.required, Validators.min(1)]],
+      precioUnitario: [0, [Validators.required, Validators.min(0)]]
+    });
+  }
 
   ngOnInit(): void {
+    this.inventoryService.getInventoryItems().subscribe(items => {
+      this.inventoryItems = items;
+    });
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.loadOrder(+id);
@@ -103,6 +136,74 @@ export class OrderDetailComponent implements OnInit {
     }
   }
 
+  selectInventoryPart(): void {
+    const parteId = Number(this.partForm.get('parteId')?.value);
+    const item = this.inventoryItems.find(inventory => inventory.id === parteId);
+    if (!item) {
+      return;
+    }
+    this.partForm.patchValue({
+      nombre: item.nombre,
+      precioUnitario: item.precioVenta
+    }, { emitEvent: false });
+  }
+
+  addLabor(): void {
+    if (!this.order?.id || this.laborForm.invalid) {
+      this.laborForm.markAllAsTouched();
+      return;
+    }
+    const value = this.laborForm.value;
+    const labor: OrderLabor = {
+      id: this.nextEntryId(this.order.labor?.map(item => item.id) || []),
+      mecanicoId: Number(value.mecanicoId),
+      mecanicoNombre: value.mecanicoNombre.trim(),
+      descripcion: value.descripcion.trim(),
+      horas: Number(value.horas),
+      tarifaPorHora: Number(value.tarifaPorHora),
+      subtotal: Number(value.horas) * Number(value.tarifaPorHora),
+      fecha: new Date(value.fecha)
+    };
+    this.persistOrder({ ...this.order, labor: [...(this.order.labor || []), labor] }, 'Trabajo registrado');
+    this.laborForm.reset({ fecha: new Date().toISOString().slice(0, 10), mecanicoId: null, horas: null, tarifaPorHora: 0 });
+  }
+
+  addPart(): void {
+    if (!this.order?.id || this.partForm.invalid) {
+      this.partForm.markAllAsTouched();
+      return;
+    }
+    const value = this.partForm.value;
+    const cantidad = Number(value.cantidad);
+    const precioUnitario = Number(value.precioUnitario);
+    const part: OrderPart = {
+      id: this.nextEntryId(this.order.partesUsadas?.map(item => item.id) || []),
+      parteId: Number(value.parteId) || 0,
+      nombre: value.nombre.trim(),
+      cantidad,
+      precioUnitario,
+      subtotal: cantidad * precioUnitario
+    };
+    this.persistOrder({ ...this.order, partesUsadas: [...(this.order.partesUsadas || []), part] }, 'Parte registrada');
+    this.partForm.reset({ parteId: null, cantidad: 1, precioUnitario: 0 });
+  }
+
+  deleteLabor(labor: OrderLabor): void {
+    if (!this.order?.id || !confirm(t('¿Eliminar este trabajo registrado?'))) return;
+    const laborEntries = (this.order.labor || []).filter(item => item !== labor);
+    this.persistOrder({ ...this.order, labor: laborEntries }, 'Trabajo eliminado');
+  }
+
+  deletePart(part: OrderPart): void {
+    if (!this.order?.id || !confirm(t('¿Eliminar esta parte registrada?'))) return;
+    const parts = (this.order.partesUsadas || []).filter(item => item !== part);
+    this.persistOrder({ ...this.order, partesUsadas: parts }, 'Parte eliminada');
+  }
+
+  private nextEntryId(ids: Array<number | undefined>): number {
+    return ids.length ? Math.max(...ids.map(id => id || 0)) + 1 : 1;
+  }
+
   paymentColumns = ['monto', 'metodo', 'fecha', 'referencia', 'acciones'];
 
   get totalPagado(): number {
@@ -140,10 +241,10 @@ export class OrderDetailComponent implements OnInit {
     this.persistOrder({ ...this.order, pagos });
   }
 
-  private persistOrder(updated: RepairOrder): void {
+  private persistOrder(updated: RepairOrder, message = 'Pago guardado'): void {
     this.orderService.updateOrder(this.order!.id!, updated).subscribe({
       next: () => {
-        this.snackBar.open(t('Pago guardado'), t('Cerrar'), { duration: 2000 });
+        this.snackBar.open(t(message), t('Cerrar'), { duration: 2500 });
         this.loadOrder(this.order!.id!);
       },
       error: () => {

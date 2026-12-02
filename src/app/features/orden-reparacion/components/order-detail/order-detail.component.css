@@ -12,3 +12,22 @@
 .payments-total {
   color: var(--hm-text-2, #64748b);
 }
+
+.entry-form-card {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.entry-form-card h3 {
+  margin-top: 0;
+}
+
+.entry-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 0 14px;
+}
+
+.entry-form-grid mat-form-field {
+  width: 100%;
+}

@@ -84,7 +84,7 @@ describe('CustomerService', () => {
   it('should validate required fields when creating a customer', async () => {
     const invalid = { nombre: '' } as any;
     await expect(firstValueFrom(service.createCustomer(invalid))).rejects.toThrow(
-      'Nombre, apellido, email y teléfono son requeridos'
+      'Nombre y teléfono son requeridos'
     );
   });
 

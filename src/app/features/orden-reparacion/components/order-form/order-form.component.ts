@@ -1,10 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { t } from '../../../../core/i18n/i18n';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { FormArray, FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { RepairOrder } from '../../models/order.model';
 import { OrderService } from '../../services/order.service';
+import { InventoryService } from '../../../inventario/services/inventory.service';
+import { InventoryItem } from '../../../inventario/models/inventory.model';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatDialog } from '@angular/material/dialog';
 import { StorageService } from '../../../../core/services/storage.service';
@@ -62,6 +64,7 @@ export class OrderFormComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private orderService: OrderService,
+    private inventoryService: InventoryService,
     private snackBar: MatSnackBar
   ) {
     this.orderForm = this.createForm();
@@ -69,6 +72,9 @@ export class OrderFormComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.inventoryService.getInventoryItems().subscribe(items => {
+      this.inventoryItems = items;
+    });
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.orderId = +id;
@@ -80,6 +86,9 @@ export class OrderFormComponent implements OnInit, OnDestroy {
 
   customers: any[] = [];
   vehicles: any[] = [];
+  inventoryItems: InventoryItem[] = [];
+  originalLabor: RepairOrder['labor'] = [];
+  originalParts: RepairOrder['partesUsadas'] = [];
 
   private setupCustomerPicker(): void {
     this.customers = this.storage.getItem<any[]>('customers') || [];
@@ -142,14 +151,99 @@ export class OrderFormComponent implements OnInit, OnDestroy {
       costoEstimado: [0, [Validators.required, Validators.min(0)]],
       costoFinal: [0, [Validators.min(0)]],
       aprobadoPorCliente: [false],
-      observaciones: ['']
+      observaciones: [''],
+      labor: this.fb.array([]),
+      partesUsadas: this.fb.array([])
     });
+  }
+
+  get laborFormArray(): FormArray {
+    return this.orderForm.get('labor') as FormArray;
+  }
+
+  get partsFormArray(): FormArray {
+    return this.orderForm.get('partesUsadas') as FormArray;
+  }
+
+  addLaborEntry(): void {
+    this.laborFormArray.push(this.fb.group({
+      id: [null],
+      mecanicoId: [this.orderForm.value.mecanicoAsignado || null, Validators.required],
+      mecanicoNombre: [this.orderForm.value.mecanicoNombre || '', Validators.required],
+      descripcion: ['', Validators.required],
+      horas: [null, [Validators.required, Validators.min(0.25)]],
+      tarifaPorHora: [0, [Validators.required, Validators.min(0)]],
+      fecha: [new Date(), Validators.required]
+    }));
+  }
+
+  removeLaborEntry(index: number): void {
+    this.laborFormArray.removeAt(index);
+  }
+
+  addPartEntry(): void {
+    this.partsFormArray.push(this.fb.group({
+      id: [null],
+      parteId: [null],
+      nombre: ['', Validators.required],
+      cantidad: [1, [Validators.required, Validators.min(1)]],
+      precioUnitario: [0, [Validators.required, Validators.min(0)]],
+      subtotal: [0]
+    }));
+  }
+
+  removePartEntry(index: number): void {
+    this.partsFormArray.removeAt(index);
+  }
+
+  selectInventoryPart(index: number): void {
+    const control = this.partsFormArray.at(index);
+    const parteId = Number(control.get('parteId')?.value);
+    const item = this.inventoryItems.find(inventory => inventory.id === parteId);
+    if (!item) {
+      return;
+    }
+    control.patchValue({
+      nombre: item.nombre,
+      precioUnitario: item.precioVenta
+    }, { emitEvent: false });
+    this.updatePartSubtotal(index);
+  }
+
+  updatePartSubtotal(index: number): void {
+    const control = this.partsFormArray.at(index);
+    const cantidad = Number(control.get('cantidad')?.value) || 0;
+    const precioUnitario = Number(control.get('precioUnitario')?.value) || 0;
+    control.patchValue({ subtotal: cantidad * precioUnitario }, { emitEvent: false });
   }
 
   loadOrder(id: number): void {
     this.orderService.getOrderById(id).subscribe({
       next: (order) => {
-        this.orderForm.patchValue(order);
+        this.orderForm.patchValue({ ...order, labor: [], partesUsadas: [] });
+        this.originalLabor = order.labor || [];
+        this.originalParts = order.partesUsadas || [];
+        (order.labor || []).forEach(labor => {
+          this.laborFormArray.push(this.fb.group({
+            id: [labor.id || null],
+            mecanicoId: [labor.mecanicoId, Validators.required],
+            mecanicoNombre: [labor.mecanicoNombre, Validators.required],
+            descripcion: [labor.descripcion, Validators.required],
+            horas: [labor.horas, [Validators.required, Validators.min(0.25)]],
+            tarifaPorHora: [labor.tarifaPorHora, [Validators.required, Validators.min(0)]],
+            fecha: [new Date(labor.fecha), Validators.required]
+          }));
+        });
+        (order.partesUsadas || []).forEach(part => {
+          this.partsFormArray.push(this.fb.group({
+            id: [part.id || null],
+            parteId: [part.parteId || null],
+            nombre: [part.nombre, Validators.required],
+            cantidad: [part.cantidad, [Validators.required, Validators.min(1)]],
+            precioUnitario: [part.precioUnitario, [Validators.required, Validators.min(0)]],
+            subtotal: [part.subtotal || 0]
+          }));
+        });
       },
       error: (error) => {
         console.error('Error loading order:', error);
@@ -164,7 +258,24 @@ export class OrderFormComponent implements OnInit, OnDestroy {
         ...this.orderForm.value,
         fechaIngreso: new Date(this.orderForm.value.fechaIngreso),
         fechaEstimadaSalida: this.orderForm.value.fechaEstimadaSalida ? new Date(this.orderForm.value.fechaEstimadaSalida) : undefined,
-        fechaSalida: this.orderForm.value.fechaSalida ? new Date(this.orderForm.value.fechaSalida) : undefined
+        fechaSalida: this.orderForm.value.fechaSalida ? new Date(this.orderForm.value.fechaSalida) : undefined,
+        labor: this.laborFormArray.getRawValue().map((labor: Record<string, any>) => ({
+          ...labor,
+          id: labor.id || undefined,
+          mecanicoId: Number(labor.mecanicoId),
+          horas: Number(labor.horas),
+          tarifaPorHora: Number(labor.tarifaPorHora),
+          subtotal: Number(labor.horas) * Number(labor.tarifaPorHora),
+          fecha: new Date(labor.fecha)
+        })),
+        partesUsadas: this.partsFormArray.getRawValue().map((part: Record<string, any>) => ({
+          ...part,
+          id: part.id || undefined,
+          parteId: Number(part.parteId) || 0,
+          cantidad: Number(part.cantidad),
+          precioUnitario: Number(part.precioUnitario),
+          subtotal: Number(part.cantidad) * Number(part.precioUnitario)
+        }))
       };
 
       if (this.isEditMode && this.orderId) {

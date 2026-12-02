@@ -94,6 +94,36 @@
 
     <mat-tab [label]="'Partes Usadas' | t">
       <div class="tab-content">
+        <mat-card class="entry-form-card">
+          <h3>{{ 'Agregar parte usada' | t }}</h3>
+          <form [formGroup]="partForm" (ngSubmit)="addPart()">
+            <div class="entry-form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Parte del inventario' | t }}</mat-label>
+                <mat-select formControlName="parteId" (selectionChange)="selectInventoryPart()">
+                  <mat-option [value]="null">{{ 'Manual / otra parte' | t }}</mat-option>
+                  <mat-option *ngFor="let item of inventoryItems" [value]="item.id">{{ item.nombre }} · {{ item.codigo }}</mat-option>
+                </mat-select>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Nombre de la parte' | t }}</mat-label>
+                <input matInput formControlName="nombre" required>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Cantidad' | t }}</mat-label>
+                <input matInput type="number" min="1" formControlName="cantidad" required>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Precio unitario' | t }}</mat-label>
+                <input matInput type="number" min="0" step="0.01" formControlName="precioUnitario" required>
+              </mat-form-field>
+            </div>
+            <button mat-raised-button color="primary" type="submit">
+              <mat-icon>add</mat-icon>
+              {{ 'Agregar' | t }}
+            </button>
+          </form>
+        </mat-card>
         <mat-card *ngIf="order?.partesUsadas && order.partesUsadas.length > 0; else noParts">
           <table mat-table [dataSource]="order.partesUsadas" class="parts-table">
             <ng-container matColumnDef="nombre">
@@ -116,8 +146,17 @@
               <td mat-cell *matCellDef="let part">{{ (part.subtotal || 0) | money }}</td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="['nombre', 'cantidad', 'precioUnitario', 'subtotal']"></tr>
-            <tr mat-row *matRowDef="let row; columns: ['nombre', 'cantidad', 'precioUnitario', 'subtotal']"></tr>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let part">
+                <button mat-icon-button color="warn" (click)="deletePart(part)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['nombre', 'cantidad', 'precioUnitario', 'subtotal', 'acciones']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['nombre', 'cantidad', 'precioUnitario', 'subtotal', 'acciones']"></tr>
           </table>
         </mat-card>
         <ng-template #noParts>
@@ -131,6 +170,41 @@
 
     <mat-tab [label]="'Labor' | t">
       <div class="tab-content">
+        <mat-card class="entry-form-card">
+          <h3>{{ 'Agregar trabajo realizado' | t }}</h3>
+          <form [formGroup]="laborForm" (ngSubmit)="addLabor()">
+            <div class="entry-form-grid">
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'ID Mecánico' | t }}</mat-label>
+                <input matInput type="number" min="1" formControlName="mecanicoId" required>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Nombre del mecánico' | t }}</mat-label>
+                <input matInput formControlName="mecanicoNombre" required>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Descripción' | t }}</mat-label>
+                <input matInput formControlName="descripcion" required>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Horas' | t }}</mat-label>
+                <input matInput type="number" min="0.25" step="0.25" formControlName="horas" required>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Tarifa por hora' | t }}</mat-label>
+                <input matInput type="number" min="0" step="0.01" formControlName="tarifaPorHora" required>
+              </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>{{ 'Fecha' | t }}</mat-label>
+                <input matInput type="date" formControlName="fecha" required>
+              </mat-form-field>
+            </div>
+            <button mat-raised-button color="primary" type="submit">
+              <mat-icon>add</mat-icon>
+              {{ 'Agregar' | t }}
+            </button>
+          </form>
+        </mat-card>
         <mat-card *ngIf="order?.labor && order.labor.length > 0; else noLabor">
           <table mat-table [dataSource]="order.labor" class="labor-table">
             <ng-container matColumnDef="mecanicoNombre">
@@ -158,8 +232,17 @@
               <td mat-cell *matCellDef="let labor">{{ (labor.subtotal || 0) | money }}</td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="['mecanicoNombre', 'descripcion', 'horas', 'tarifaPorHora', 'subtotal']"></tr>
-            <tr mat-row *matRowDef="let row; columns: ['mecanicoNombre', 'descripcion', 'horas', 'tarifaPorHora', 'subtotal']"></tr>
+            <ng-container matColumnDef="acciones">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let labor">
+                <button mat-icon-button color="warn" (click)="deleteLabor(labor)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="['mecanicoNombre', 'descripcion', 'horas', 'tarifaPorHora', 'subtotal', 'acciones']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['mecanicoNombre', 'descripcion', 'horas', 'tarifaPorHora', 'subtotal', 'acciones']"></tr>
           </table>
         </mat-card>
         <ng-template #noLabor>

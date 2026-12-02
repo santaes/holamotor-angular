@@ -23,6 +23,10 @@ export const routes: Routes = [
     loadChildren: () => import('./features/orden-reparacion/orden-reparacion.module').then(m => m.OrdenReparacionModule)
   },
   {
+    path: 'horas-mecanicos',
+    loadChildren: () => import('./features/horas-mecanicos/horas-mecanicos.module').then(m => m.HorasMecanicosModule)
+  },
+  {
     path: 'inventario',
     loadChildren: () => import('./features/inventario/inventario.module').then(m => m.InventarioModule)
   },
