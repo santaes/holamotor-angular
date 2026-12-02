@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MatCardModule } from '@angular/material/card';
@@ -28,6 +28,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     TranslatePipe,
     ReactiveFormsModule],
   templateUrl: './inventory-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./inventory-form.component.css']
 })
 export class InventoryFormComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -37,6 +37,7 @@ import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
     MatSelectModule,
     MatProgressSpinnerModule],
   templateUrl: './order-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./order-list.component.css']
 })
 export class OrderListComponent implements OnInit {

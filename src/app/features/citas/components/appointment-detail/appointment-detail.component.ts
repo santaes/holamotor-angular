@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
@@ -21,6 +21,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     MatButtonModule,
     TranslatePipe],
   templateUrl: './appointment-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./appointment-detail.component.css']
 })
 export class AppointmentDetailComponent implements OnInit {

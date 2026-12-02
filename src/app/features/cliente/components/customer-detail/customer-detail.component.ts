@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CommonModule } from '@angular/common';
 import { t } from '../../../../core/i18n/i18n';
@@ -35,6 +35,7 @@ import { PdfUploadComponent } from '../../../../core/components/pdf-upload/pdf-u
     MatProgressSpinnerModule,
     PdfUploadComponent],
   templateUrl: './customer-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./customer-detail.component.css']
 })
 export class CustomerDetailComponent implements OnInit {

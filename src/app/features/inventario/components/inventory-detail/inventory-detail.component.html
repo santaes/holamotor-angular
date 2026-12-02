@@ -29,7 +29,7 @@
           </div>
           <div class="info-item">
             <label>{{ 'Categoría:' | t }}</label>
-            <span>{{ item?.categoria | t }}</span>
+            <span>{{ $safeNavigationMigration(item?.categoria) | t }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Marca:' | t }}</label>
@@ -37,7 +37,7 @@
           </div>
           <div class="info-item">
             <label>{{ 'Cantidad:' | t }}</label>
-            <span class="badge" [style.--badge]="getStockColor()">{{ item?.cantidad }} {{ item?.unidadMedida | t }}</span>
+            <span class="badge" [style.--badge]="getStockColor()">{{ item?.cantidad }} {{ $safeNavigationMigration(item?.unidadMedida) | t }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Rango de Stock:' | t }}</label>
@@ -57,7 +57,7 @@
           </div>
           <div class="info-item">
             <label>{{ 'Estado:' | t }}</label>
-            <span class="badge" [style.--badge]="item?.estado === 'Activo' ? '#16a34a' : '#64748b'">{{ item?.estado | t }}</span>
+            <span class="badge" [style.--badge]="item?.estado === 'Activo' ? '#16a34a' : '#64748b'">{{ $safeNavigationMigration(item?.estado) | t }}</span>
           </div>
         </div>
         <div class="description-section" *ngIf="item?.descripcion">

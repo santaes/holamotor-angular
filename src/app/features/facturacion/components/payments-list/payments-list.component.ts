@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -38,6 +38,7 @@ import { BillingService } from '../../services/billing.service';
     TranslatePipe
   ],
   templateUrl: './payments-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./payments-list.component.css']
 })
 export class PaymentsListComponent implements OnInit {

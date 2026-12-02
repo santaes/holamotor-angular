@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MoneyPipe } from '../../../../core/pipes/money.pipe';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
@@ -33,6 +33,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     MoneyPipe,
     FormsModule],
   templateUrl: './inventory-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./inventory-list.component.css']
 })
 export class InventoryListComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
@@ -36,6 +36,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     MatButtonModule,
     TranslatePipe],
   templateUrl: './appointment-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./appointment-list.component.css']
 })
 export class AppointmentListComponent implements OnInit {

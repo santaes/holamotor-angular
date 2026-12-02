@@ -147,11 +147,11 @@
             </div>
             <div class="info-item">
               <label>{{ 'Fecha Emisión:' | t }}</label>
-              <span>{{ invoice?.fechaEmision | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span>{{ $safeNavigationMigration(invoice?.fechaEmision) | date:'dd/MM/yyyy HH:mm' }}</span>
             </div>
             <div class="info-item">
               <label>{{ 'Fecha Vencimiento:' | t }}</label>
-              <span>{{ invoice?.fechaVencimiento | date:'dd/MM/yyyy HH:mm' }}</span>
+              <span>{{ $safeNavigationMigration(invoice?.fechaVencimiento) | date:'dd/MM/yyyy HH:mm' }}</span>
             </div>
             <div class="info-item">
               <label>{{ 'Fecha Pago:' | t }}</label>
@@ -159,7 +159,7 @@
             </div>
             <div class="info-item">
               <label>{{ 'Estado:' | t }}</label>
-              <span class="badge" [style.--badge]="getEstadoColor(invoice?.estado || '')">{{ invoice?.estado | t }}</span>
+              <span class="badge" [style.--badge]="getEstadoColor(invoice?.estado || '')">{{ $safeNavigationMigration(invoice?.estado) | t }}</span>
             </div>
             <div class="info-item">
               <label>{{ 'Método de Pago:' | t }}</label>

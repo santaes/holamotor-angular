@@ -5,7 +5,7 @@ import localeEs from '@angular/common/locales/es';
 import localeRu from '@angular/common/locales/ru';
 import localeUk from '@angular/common/locales/uk';
 import { provideRouter } from '@angular/router';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { currentLang, currentLocale } from './core/i18n/i18n';
@@ -20,7 +20,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     provideAnimations(),
     provideNativeDateAdapter(),
     { provide: LOCALE_ID, useValue: currentLang },

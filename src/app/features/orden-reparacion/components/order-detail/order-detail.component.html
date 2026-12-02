@@ -39,19 +39,19 @@
           </div>
           <div class="info-item">
             <label>{{ 'Fecha Ingreso:' | t }}</label>
-            <span>{{ order?.fechaIngreso | date:'dd/MM/yyyy HH:mm' }}</span>
+            <span>{{ $safeNavigationMigration(order?.fechaIngreso) | date:'dd/MM/yyyy HH:mm' }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Fecha Estimada Salida:' | t }}</label>
-            <span>{{ order?.fechaEstimadaSalida | date:'dd/MM/yyyy HH:mm' : '-' }}</span>
+            <span>{{ $safeNavigationMigration(order?.fechaEstimadaSalida) | date:'dd/MM/yyyy HH:mm' : '-' }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Estado:' | t }}</label>
-            <span class="badge" [style.--badge]="getEstadoColor(order?.estado || '')">{{ order?.estado | t }}</span>
+            <span class="badge" [style.--badge]="getEstadoColor(order?.estado || '')">{{ $safeNavigationMigration(order?.estado) | t }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Prioridad:' | t }}</label>
-            <span class="badge" [style.--badge]="getPrioridadColor(order?.prioridad || '')">{{ order?.prioridad | t }}</span>
+            <span class="badge" [style.--badge]="getPrioridadColor(order?.prioridad || '')">{{ $safeNavigationMigration(order?.prioridad) | t }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Mecánico Asignado:' | t }}</label>

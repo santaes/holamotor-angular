@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -40,6 +40,7 @@ import { FormsModule } from '@angular/forms';
     TranslatePipe,
     MatProgressSpinnerModule],
   templateUrl: './customer-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./customer-list.component.css']
 })
 export class CustomerListComponent implements OnInit {

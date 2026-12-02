@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MoneyPipe } from '../../../../core/pipes/money.pipe';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MatCardModule } from '@angular/material/card';
@@ -23,6 +23,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     TranslatePipe,
     MoneyPipe],
   templateUrl: './inventory-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./inventory-detail.component.css']
 })
 export class InventoryDetailComponent implements OnInit {

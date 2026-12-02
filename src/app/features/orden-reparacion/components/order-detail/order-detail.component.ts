@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
@@ -42,6 +42,7 @@ import { InvoicePaymentDialogComponent } from '../../../facturacion/components/i
     MatProgressSpinnerModule,
     MatTableModule],
   templateUrl: './order-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./order-detail.component.css']
 })
 export class OrderDetailComponent implements OnInit {

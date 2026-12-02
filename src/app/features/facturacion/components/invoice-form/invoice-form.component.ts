@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import * as QRCode from 'qrcode';
 import { ReactiveFormsModule } from '@angular/forms';
@@ -46,6 +46,7 @@ import { InvoiceItemDialogComponent } from '../invoice-item-dialog/invoice-item-
     MoneyPipe,
     ReactiveFormsModule],
   templateUrl: './invoice-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./invoice-form.component.css']
 })
 export class InvoiceFormComponent implements OnInit {

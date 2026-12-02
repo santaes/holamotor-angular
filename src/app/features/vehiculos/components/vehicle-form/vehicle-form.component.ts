@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
@@ -38,6 +38,7 @@ import { Customer, Vehicle } from '../../../cliente/models/customer.model';
     TranslatePipe
   ],
   templateUrl: './vehicle-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./vehicle-form.component.css']
 })
 export class VehicleFormComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
@@ -48,6 +48,7 @@ import { VehicleRepairDialogComponent, RepairDialogData } from '../vehicle-repai
     MoneyPipe
   ],
   templateUrl: './vehicle-detail.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./vehicle-detail.component.css']
 })
 export class VehicleDetailComponent implements OnInit, OnDestroy {

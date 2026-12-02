@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MatCardModule } from '@angular/material/card';
@@ -39,6 +39,7 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
     MatProgressBarModule,
     MatTooltipModule, TranslatePipe, ReactiveFormsModule],
   templateUrl: './diagnosis-management.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./diagnosis-management.component.css']
 })
 export class DiagnosisManagementComponent implements OnInit {

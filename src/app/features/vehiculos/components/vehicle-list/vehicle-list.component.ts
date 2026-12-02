@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -38,6 +38,7 @@ import { AssignVehicleDialogComponent } from '../assign-vehicle-dialog/assign-ve
     TranslatePipe
   ],
   templateUrl: './vehicle-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./vehicle-list.component.css']
 })
 export class VehicleListComponent implements OnInit {

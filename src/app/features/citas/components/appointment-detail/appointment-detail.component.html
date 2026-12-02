@@ -35,7 +35,7 @@
           </div>
           <div class="info-item">
             <label>{{ 'Fecha:' | t }}</label>
-            <span>{{ appointment?.fecha | date:'fullDate' }}</span>
+            <span>{{ $safeNavigationMigration(appointment?.fecha) | date:'fullDate' }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Horario:' | t }}</label>
@@ -47,15 +47,15 @@
           </div>
           <div class="info-item">
             <label>{{ 'Tipo:' | t }}</label>
-            <span>{{ appointment?.tipo | t }}</span>
+            <span>{{ $safeNavigationMigration(appointment?.tipo) | t }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Estado:' | t }}</label>
-            <span class="badge" [style.--badge]="getEstadoColor(appointment?.estado || '')">{{ appointment?.estado | t }}</span>
+            <span class="badge" [style.--badge]="getEstadoColor(appointment?.estado || '')">{{ $safeNavigationMigration(appointment?.estado) | t }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Prioridad:' | t }}</label>
-            <span class="badge" [style.--badge]="getPrioridadColor(appointment?.prioridad || '')">{{ appointment?.prioridad | t }}</span>
+            <span class="badge" [style.--badge]="getPrioridadColor(appointment?.prioridad || '')">{{ $safeNavigationMigration(appointment?.prioridad) | t }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Mecánico Asignado:' | t }}</label>

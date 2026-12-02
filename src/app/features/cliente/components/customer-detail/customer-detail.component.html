@@ -45,11 +45,11 @@
           </div>
           <div class="info-item">
             <label>{{ 'Fecha de Registro:' | t }}</label>
-            <span>{{ customer?.fechaRegistro | date:'dd/MM/yyyy' }}</span>
+            <span>{{ $safeNavigationMigration(customer?.fechaRegistro) | date:'dd/MM/yyyy' }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Nivel de Lealtad:' | t }}</label>
-            <span class="badge" [style.--badge]="getLoyaltyColor(customer?.nivelLealtad || '')">{{ customer?.nivelLealtad | t }}</span>
+            <span class="badge" [style.--badge]="getLoyaltyColor(customer?.nivelLealtad || '')">{{ $safeNavigationMigration(customer?.nivelLealtad) | t }}</span>
           </div>
           <div class="info-item">
             <label>{{ 'Puntos de Lealtad:' | t }}</label>
@@ -57,7 +57,7 @@
           </div>
           <div class="info-item">
             <label>{{ 'Estado:' | t }}</label>
-            <span class="badge" [style.--badge]="getEstadoColor(customer?.estado || '')">{{ customer?.estado | t }}</span>
+            <span class="badge" [style.--badge]="getEstadoColor(customer?.estado || '')">{{ $safeNavigationMigration(customer?.estado) | t }}</span>
           </div>
         </div>
         <div class="notes-section" *ngIf="customer?.notas">

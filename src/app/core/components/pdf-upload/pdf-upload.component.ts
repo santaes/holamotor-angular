@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef, NgZone, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -26,6 +26,7 @@ import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
     TranslatePipe
   ],
   templateUrl: './pdf-upload.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./pdf-upload.component.css']
 })
 export class PdfUploadComponent {

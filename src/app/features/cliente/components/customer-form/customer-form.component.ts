@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { t } from '../../../../core/i18n/i18n';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -40,6 +40,7 @@ import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
     TranslatePipe
   ],
   templateUrl: './customer-form.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./customer-form.component.css']
 })
 export class CustomerFormComponent implements OnInit {

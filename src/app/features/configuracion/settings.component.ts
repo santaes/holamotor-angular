@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { MatCardModule } from '@angular/material/card';
@@ -29,6 +29,7 @@ import { LANGUAGES, Lang, currentLang, setLang, t } from '../../core/i18n/i18n';
     TranslatePipe,
     ReactiveFormsModule],
   templateUrl: './settings.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./settings.component.css']
 })
 export class SettingsComponent implements OnInit {

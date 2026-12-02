@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -29,6 +29,7 @@ import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
     TranslatePipe
   ],
   templateUrl: './communication-dialog.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./communication-dialog.component.css']
 })
 export class CommunicationDialogComponent {
