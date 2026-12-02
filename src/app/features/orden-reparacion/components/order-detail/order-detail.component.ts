@@ -75,6 +75,19 @@ export class OrderDetailComponent implements OnInit {
     }
   }
 
+  deleteOrder(): void {
+    if (!this.order?.id || !confirm(t('¿Eliminar esta orden de reparación?'))) return;
+    this.orderService.deleteOrder(this.order.id).subscribe({
+      next: () => {
+        this.snackBar.open(t('Orden eliminada'), t('Cerrar'), { duration: 3000 });
+        this.router.navigate(['/ordenes']);
+      },
+      error: () => {
+        this.snackBar.open(t('Error al eliminar orden'), t('Cerrar'), { duration: 3000 });
+      }
+    });
+  }
+
   approveOrder(): void {
     if (this.order?.id) {
       this.orderService.approveOrder(this.order.id).subscribe({

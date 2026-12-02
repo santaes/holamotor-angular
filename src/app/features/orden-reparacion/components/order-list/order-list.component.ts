@@ -98,6 +98,20 @@ export class OrderListComponent implements OnInit {
     this.router.navigate(['/ordenes/new']);
   }
 
+  deleteOrder(order: RepairOrder): void {
+    if (!order.id || !confirm(t('¿Eliminar esta orden de reparación?'))) return;
+    this.orderService.deleteOrder(order.id).subscribe({
+      next: () => {
+        this.snackBar.open(t('Orden eliminada'), t('Cerrar'), { duration: 3000 });
+        this.loadOrders();
+      },
+      error: (error) => {
+        console.error('Error deleting order:', error);
+        this.snackBar.open(t('Error al eliminar orden'), t('Cerrar'), { duration: 3000 });
+      }
+    });
+  }
+
   updateStatus(id: number, newStatus: string): void {
     this.orderService.updateOrderStatus(id, newStatus as RepairOrder['estado']).subscribe({
       next: () => {

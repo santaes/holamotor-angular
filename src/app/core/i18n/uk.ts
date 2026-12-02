@@ -763,5 +763,8 @@ export const uk: Record<string, string> = {
   "Precio": "Ціна",
   "Total pagado": "Всього сплачено",
   "Registrar pago": "Зареєструвати платіж",
-  "Pago guardado": "Платіж збережено"
+  "Pago guardado": "Платіж збережено",
+  "¿Eliminar esta orden de reparación?": "Видалити це замовлення на ремонт?",
+  "Orden eliminada": "Замовлення на ремонт видалено",
+  "Error al eliminar orden": "Помилка при видаленні замовлення"
 };

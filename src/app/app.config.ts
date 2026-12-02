@@ -7,7 +7,7 @@ import localeUk from '@angular/common/locales/uk';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
-import { MAT_DATE_LOCALE } from '@angular/material/core';
+import { MAT_DATE_LOCALE, provideNativeDateAdapter } from '@angular/material/core';
 import { currentLang, currentLocale } from './core/i18n/i18n';
 import { StorageService } from './core/services/storage.service';
 import { routes } from './app.routes';
@@ -22,6 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(),
     provideAnimations(),
+    provideNativeDateAdapter(),
     { provide: LOCALE_ID, useValue: currentLang },
     { provide: MAT_DATE_LOCALE, useValue: currentLocale },
     {

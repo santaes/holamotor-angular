@@ -763,5 +763,8 @@ export const ru: Record<string, string> = {
   "Precio": "Цена",
   "Total pagado": "Всего оплачено",
   "Registrar pago": "Зарегистрировать платёж",
-  "Pago guardado": "Платёж сохранён"
+  "Pago guardado": "Платёж сохранён",
+  "¿Eliminar esta orden de reparación?": "Удалить этот заказ-наряд?",
+  "Orden eliminada": "Заказ-наряд удалён",
+  "Error al eliminar orden": "Ошибка при удалении заказа-наряда"
 };
