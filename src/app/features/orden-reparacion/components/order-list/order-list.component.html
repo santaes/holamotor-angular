@@ -20,11 +20,15 @@
         <mat-option value="Cancelado">{{ 'Cancelado' | t }}</mat-option>
       </mat-select>
     </mat-form-field>
+    <button mat-icon-button class="sort-button" (click)="toggleSortDirection()"
+      [matTooltip]="(sortDirection === 'desc' ? 'Más recientes primero' : 'Más antiguos primero') | t">
+      <mat-icon>{{ sortDirection === 'desc' ? 'arrow_downward' : 'arrow_upward' }}</mat-icon>
+    </button>
   </div>
 
   <div class="table-section" *ngIf="!isLoading; else loading">
     <mat-card>
-      <table mat-table [dataSource]="orders" class="order-table">
+      <table mat-table [dataSource]="displayedOrders" class="order-table">
         <ng-container matColumnDef="numeroOrden">
           <th mat-header-cell *matHeaderCellDef>{{ 'Número' | t }}</th>
           <td mat-cell *matCellDef="let order">
@@ -91,7 +95,7 @@
         <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
       </table>
 
-      <div class="no-data" *ngIf="orders.length === 0">
+      <div class="no-data" *ngIf="displayedOrders.length === 0">
         <mat-icon>build</mat-icon>
         <p>{{ 'No hay órdenes de reparación' | t }}</p>
       </div>

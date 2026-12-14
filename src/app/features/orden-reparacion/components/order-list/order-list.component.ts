@@ -45,6 +45,20 @@ export class OrderListComponent implements OnInit {
   displayedColumns: string[] = ['numeroOrden', 'clienteNombre', 'vehiculoInfo', 'fechaIngreso', 'estado', 'prioridad', 'acciones'];
   isLoading = true;
   filterStatus = '';
+  sortDirection: 'desc' | 'asc' = 'desc';
+
+  get displayedOrders(): RepairOrder[] {
+    const sorted = [...this.orders].sort((a, b) => {
+      const timeA = new Date(a.fechaIngreso).getTime();
+      const timeB = new Date(b.fechaIngreso).getTime();
+      return this.sortDirection === 'desc' ? timeB - timeA : timeA - timeB;
+    });
+    return sorted;
+  }
+
+  toggleSortDirection(): void {
+    this.sortDirection = this.sortDirection === 'desc' ? 'asc' : 'desc';
+  }
 
   constructor(
     private orderService: OrderService,

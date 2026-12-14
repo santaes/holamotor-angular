@@ -297,6 +297,8 @@ export const ru: Record<string, string> = {
   "Marca, Modelo, Año": "Марка, модель, год",
   "Marca:": "Марка:",
   "Marcar todo como leído": "Отметить всё как прочитанное",
+  "Más antiguos primero": "Сначала старые",
+  "Más recientes primero": "Сначала новые",
   "Mecánico": "Механик",
   "Mecánico Asignado": "Назначенный механик",
   "Mecánico Asignado:": "Назначенный механик:",

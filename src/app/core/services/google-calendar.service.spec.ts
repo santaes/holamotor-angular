@@ -39,10 +39,13 @@ describe('GoogleCalendarService', () => {
   });
 
   it('should return null when authentication fails', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     mockHttp.post.mockReturnValue(throwError(() => new Error('Auth failed')));
 
     const res = await firstValueFrom(service.authenticate('bad-code'));
     expect(res).toBeNull();
+    expect(console.error).toHaveBeenCalled();
+    jest.restoreAllMocks();
   });
 
   it('should handle getEvents when backend returns a direct array', async () => {
