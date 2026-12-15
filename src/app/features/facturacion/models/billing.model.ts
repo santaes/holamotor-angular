@@ -21,6 +21,7 @@ export interface Invoice {
   total: number;
   metodoPago?: 'Efectivo' | 'Tarjeta' | 'Transferencia' | 'Cheque';
   notas?: string;
+  vehiculoInfo?: string;
   items: InvoiceItem[];
   pagos: InvoicePayment[];
 }
@@ -48,8 +49,12 @@ export interface InvoicePayment {
 export interface Quote {
   id?: number;
   numeroCotizacion: string;
-  clienteId: number;
-  clienteNombre: string;
+  clienteId?: number;
+  clienteNombre?: string;
+  clienteTelefono?: string;
+  clienteEmail?: string;
+  vehiculoId?: number;
+  vehiculoInfo?: string;
   ordenReparacionId?: number;
   numeroOrden?: string;
   fechaEmision: Date;

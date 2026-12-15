@@ -18,6 +18,10 @@
         <mat-icon>payments</mat-icon>
         {{ 'Pagos' | t }}
       </button>
+      <button mat-raised-button color="primary" (click)="goToQuotes()">
+        <mat-icon>request_quote</mat-icon>
+        {{ 'Presupuestos' | t }}
+      </button>
       <input type="file" #fileInput hidden (change)="onFileSelected($event)" accept=".xlsx,.xls">
     </div>
   </div>

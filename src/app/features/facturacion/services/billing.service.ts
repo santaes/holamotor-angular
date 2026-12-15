@@ -143,7 +143,12 @@ export class BillingService {
 
   createQuote(quote: Quote): Observable<Quote> {
     const quotes = this.quotes$.value;
-    const newQuote = { ...quote, id: this.generateId(quotes) };
+    const id = this.generateId(quotes);
+    const newQuote: Quote = {
+      ...quote,
+      id,
+      numeroCotizacion: quote.numeroCotizacion || `COT-${new Date().getFullYear()}-${String(id).padStart(3, '0')}`
+    };
     quotes.push(newQuote);
     this.saveQuotes(quotes);
     return of(newQuote);
@@ -184,8 +189,11 @@ export class BillingService {
       const invoice: Invoice = {
         id: 0,
         numeroFactura: `FAC-${new Date().getFullYear()}-${String(this.generateId(this.invoices$.value) + 1).padStart(3, '0')}`,
-        clienteId: quote.clienteId,
-        clienteNombre: quote.clienteNombre,
+        clienteId: quote.clienteId || 0,
+        clienteNombre: quote.clienteNombre || '',
+        clienteTelefono: quote.clienteTelefono,
+        clienteEmail: quote.clienteEmail,
+        vehiculoInfo: quote.vehiculoInfo,
         ordenReparacionId: quote.ordenReparacionId,
         numeroOrden: quote.numeroOrden,
         fechaEmision: new Date(),

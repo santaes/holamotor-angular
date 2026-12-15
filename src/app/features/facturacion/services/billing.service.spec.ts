@@ -121,49 +121,79 @@ describe('BillingService', () => {
     expect(completed.pagos?.length).toBe(2);
   });
 
+  const createSampleQuote = (overrides: Partial<Quote> = {}): Quote => ({
+    numeroCotizacion: '',
+    clienteId: 1,
+    clienteNombre: 'Laura Perez',
+    fechaEmision: new Date(),
+    fechaValidoHasta: new Date(Date.now() + 86400000 * 15),
+    estado: 'Borrador',
+    subtotal: 200,
+    impuestos: 42,
+    descuento: 10,
+    total: 232,
+    items: [
+      {
+        id: 1,
+        descripcion: 'Pintura de paragolpes',
+        cantidad: 1,
+        precioUnitario: 200,
+        subtotal: 200,
+        tipo: 'Servicio'
+      }
+    ],
+    ...overrides
+  });
+
   it('should manage quotes (create, update, delete)', async () => {
-    const quote: Quote = {
-      numeroPresupuesto: 'PRE-2026-001',
-      clienteId: 1,
-      clienteNombre: 'Laura Perez',
-      fechaEmision: new Date(),
-      fechaValidoHasta: new Date(Date.now() + 86400000 * 15),
-      estado: 'Pendiente',
-      subtotal: 200,
-      impuestos: 42,
-      descuento: 10,
-      total: 232,
-      items: [
-        {
-          id: 1,
-          descripcion: 'Pintura de paragolpes',
-          cantidad: 1,
-          precioUnitario: 200,
-          subtotal: 200
-        }
-      ]
-    };
+    const quote = createSampleQuote();
 
     const createdQuote = await firstValueFrom(service.createQuote(quote));
     expect(createdQuote.id).toBeDefined();
 
     const updatedQuote = await firstValueFrom(
-      service.updateQuoteStatus(createdQuote.id!, 'Aprobado')
+      service.updateQuoteStatus(createdQuote.id!, 'Aceptada')
     );
-    expect(updatedQuote.estado).toBe('Aprobado');
+    expect(updatedQuote.estado).toBe('Aceptada');
 
     const foundQuote = await firstValueFrom(service.getQuoteById(createdQuote.id!));
     expect(foundQuote.total).toBe(232);
+
+    await firstValueFrom(service.deleteQuote(createdQuote.id!));
+    const remaining = await firstValueFrom(service.getQuotes());
+    expect(remaining.length).toBe(0);
+  });
+
+  it('should auto-generate a quote number when missing', async () => {
+    const created = await firstValueFrom(service.createQuote(createSampleQuote()));
+    expect(created.numeroCotizacion).toMatch(/^COT-\d{4}-\d{3}$/);
+  });
+
+  it('should keep a provided quote number', async () => {
+    const created = await firstValueFrom(
+      service.createQuote(createSampleQuote({ numeroCotizacion: 'COT-2026-999' }))
+    );
+    expect(created.numeroCotizacion).toBe('COT-2026-999');
+  });
+
+  it('should create a quote without client and without vehicle', async () => {
+    const quote = createSampleQuote({
+      clienteId: undefined,
+      clienteNombre: undefined,
+      clienteTelefono: undefined,
+      vehiculoId: undefined,
+      vehiculoInfo: undefined
+    });
+    const created = await firstValueFrom(service.createQuote(quote));
+    expect(created.clienteId).toBeUndefined();
+    expect(created.vehiculoInfo).toBeUndefined();
   });
 
   it('should convert approved quote to an invoice', async () => {
-    const quote: Quote = {
-      numeroPresupuesto: 'PRE-2026-002',
+    const quote = createSampleQuote({
       clienteId: 5,
       clienteNombre: 'Marcos Alonso',
-      fechaEmision: new Date(),
-      fechaValidoHasta: new Date(),
-      estado: 'Aprobado',
+      estado: 'Aceptada',
       subtotal: 300,
       impuestos: 63,
       descuento: 0,
@@ -174,10 +204,11 @@ describe('BillingService', () => {
           descripcion: 'Embrague',
           cantidad: 1,
           precioUnitario: 300,
-          subtotal: 300
+          subtotal: 300,
+          tipo: 'Servicio'
         }
       ]
-    };
+    });
 
     const createdQuote = await firstValueFrom(service.createQuote(quote));
     const convertedInvoice = await firstValueFrom(service.convertQuoteToInvoice(createdQuote.id!));
@@ -187,5 +218,16 @@ describe('BillingService', () => {
     expect(convertedInvoice.total).toBe(363);
     expect(convertedInvoice.estado).toBe('Enviada');
     expect(convertedInvoice.numeroFactura).toContain('FAC-');
+  });
+
+  it('should convert a quote without client to an invoice with empty client data', async () => {
+    const quote = createSampleQuote({
+      clienteId: undefined,
+      clienteNombre: undefined
+    });
+    const createdQuote = await firstValueFrom(service.createQuote(quote));
+    const convertedInvoice = await firstValueFrom(service.convertQuoteToInvoice(createdQuote.id!));
+    expect(convertedInvoice.clienteId).toBe(0);
+    expect(convertedInvoice.clienteNombre).toBe('');
   });
 });

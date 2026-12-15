@@ -1,0 +1,91 @@
+<div class="quote-list-container">
+  <div class="header-section">
+    <h1>{{ 'Presupuestos' | t }}</h1>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="createQuote()">
+        <mat-icon>add</mat-icon>
+        {{ 'Nuevo Presupuesto' | t }}
+      </button>
+    </div>
+  </div>
+
+  <div class="table-section" *ngIf="!isLoading; else loading">
+    <mat-card>
+      <table mat-table [dataSource]="sortedQuotes" class="quote-table">
+        <ng-container matColumnDef="numeroCotizacion">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Número' | t }}</th>
+          <td mat-cell *matCellDef="let quote">
+            <strong>{{ quote.numeroCotizacion }}</strong>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="cliente">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Cliente' | t }}</th>
+          <td mat-cell *matCellDef="let quote">{{ quote.clienteNombre || ('Sin cliente' | t) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="vehiculo">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Vehículo' | t }}</th>
+          <td mat-cell *matCellDef="let quote">{{ quote.vehiculoInfo || ('—' | t) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fechaEmision">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Fecha Emisión' | t }}</th>
+          <td mat-cell *matCellDef="let quote">{{ quote.fechaEmision | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="fechaValidoHasta">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Válido Hasta' | t }}</th>
+          <td mat-cell *matCellDef="let quote">{{ quote.fechaValidoHasta | date:'dd/MM/yyyy' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="total">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Total' | t }}</th>
+          <td mat-cell *matCellDef="let quote">
+            <strong>{{ (quote.total || 0) | money }}</strong>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="estado">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Estado' | t }}</th>
+          <td mat-cell *matCellDef="let quote">
+            <span class="badge" [style.--badge]="getEstadoColor(quote.estado)">{{ quote.estado | t }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Acciones' | t }}</th>
+          <td mat-cell *matCellDef="let quote">
+            <button mat-icon-button (click)="viewQuote(quote.id)" [matTooltip]="'Ver detalles' | t">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button (click)="printQuote(quote.id)" [matTooltip]="'Imprimir' | t">
+              <mat-icon>print</mat-icon>
+            </button>
+            <button mat-icon-button (click)="editQuote(quote.id)" [matTooltip]="'Editar' | t">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button color="warn" (click)="deleteQuote(quote)" [matTooltip]="'Eliminar' | t">
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+      </table>
+
+      <div class="no-data" *ngIf="sortedQuotes.length === 0">
+        <mat-icon>request_quote</mat-icon>
+        <p>{{ 'No hay presupuestos registrados' | t }}</p>
+      </div>
+    </mat-card>
+  </div>
+
+  <ng-template #loading>
+    <div class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p>{{ 'Cargando presupuestos...' | t }}</p>
+    </div>
+  </ng-template>
+</div>

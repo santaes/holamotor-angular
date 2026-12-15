@@ -9,6 +9,9 @@ import { FacturacionRoutingModule } from './facturacion-routing.module';
 import { InvoiceListComponent } from './components/invoice-list/invoice-list.component';
 import { InvoiceFormComponent } from './components/invoice-form/invoice-form.component';
 import { InvoiceDetailComponent } from './components/invoice-detail/invoice-detail.component';
+import { QuoteListComponent } from './components/quote-list/quote-list.component';
+import { QuoteFormComponent } from './components/quote-form/quote-form.component';
+import { QuoteDetailComponent } from './components/quote-detail/quote-detail.component';
 
 import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
@@ -53,7 +56,10 @@ import { ExcelParserService } from './services/excel-parser.service';
     MatTooltipModule,
     InvoiceListComponent,
     InvoiceFormComponent,
-    InvoiceDetailComponent
+    InvoiceDetailComponent,
+    QuoteListComponent,
+    QuoteFormComponent,
+    QuoteDetailComponent
   ],
   providers: [
     ExcelParserService

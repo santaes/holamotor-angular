@@ -76,6 +76,10 @@ export class InvoiceListComponent implements OnInit {
     this.router.navigate(['/facturacion/payments']);
   }
 
+  goToQuotes(): void {
+    this.router.navigate(['/facturacion/cotizaciones']);
+  }
+
   viewInvoice(id: number): void {
     this.router.navigate(['/facturacion', id]);
   }

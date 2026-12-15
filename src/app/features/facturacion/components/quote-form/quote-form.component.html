@@ -1,0 +1,166 @@
+<div class="quote-form-container">
+  <div class="header-section">
+    <h1>{{ pageTitle | t }}</h1>
+    <button mat-button type="button" (click)="cancel()">
+      <mat-icon>arrow_back</mat-icon>
+      {{ 'Volver' | t }}
+    </button>
+  </div>
+
+  <mat-card class="form-card">
+    <form [formGroup]="quoteForm" (ngSubmit)="onSubmit()">
+      <mat-card-content>
+        <h2>{{ 'Datos del Presupuesto' | t }}</h2>
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Número de Presupuesto' | t }}</mat-label>
+            <input matInput [value]="quoteNumber || ('Se asignará automáticamente' | t)" disabled>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Fecha de Emisión' | t }}</mat-label>
+            <input matInput [matDatepicker]="fechaEmisionPicker" formControlName="fechaEmision" required>
+            <mat-datepicker-toggle matSuffix [for]="fechaEmisionPicker"></mat-datepicker-toggle>
+            <mat-datepicker #fechaEmisionPicker></mat-datepicker>
+            <mat-error>{{ getErrorMessage('fechaEmision') }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Válido Hasta' | t }}</mat-label>
+            <input matInput [matDatepicker]="fechaValidoPicker" formControlName="fechaValidoHasta" required>
+            <mat-datepicker-toggle matSuffix [for]="fechaValidoPicker"></mat-datepicker-toggle>
+            <mat-datepicker #fechaValidoPicker></mat-datepicker>
+            <mat-error>{{ getErrorMessage('fechaValidoHasta') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Estado' | t }}</mat-label>
+            <mat-select formControlName="estado">
+              <mat-option value="Borrador">{{ 'Borrador' | t }}</mat-option>
+              <mat-option value="Enviada">{{ 'Enviada' | t }}</mat-option>
+              <mat-option value="Aceptada">{{ 'Aceptada' | t }}</mat-option>
+              <mat-option value="Rechazada">{{ 'Rechazada' | t }}</mat-option>
+              <mat-option value="Expirada">{{ 'Expirada' | t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+
+        <h2>{{ 'Cliente (opcional)' | t }}</h2>
+        <div class="form-row">
+          <mat-form-field appearance="outline" *ngIf="customers.length">
+            <mat-label>{{ 'Cliente registrado' | t }}</mat-label>
+            <mat-select formControlName="clienteId">
+              <mat-option [value]="null">{{ '— Sin cliente —' | t }}</mat-option>
+              <mat-option *ngFor="let c of customers" [value]="c.id">{{ c.nombre }} {{ c.apellido }} · {{ c.telefono }}</mat-option>
+            </mat-select>
+            <mat-icon matPrefix>person</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Nombre del cliente' | t }}</mat-label>
+            <input matInput formControlName="clienteNombre">
+          </mat-form-field>
+        </div>
+
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Teléfono' | t }}</mat-label>
+            <input matInput formControlName="clienteTelefono">
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Email' | t }}</mat-label>
+            <input matInput formControlName="clienteEmail" type="email">
+          </mat-form-field>
+        </div>
+
+        <h2>{{ 'Vehículo (opcional)' | t }}</h2>
+        <div class="form-row">
+          <mat-form-field appearance="outline" *ngIf="vehicles.length">
+            <mat-label>{{ 'Vehículo del cliente' | t }}</mat-label>
+            <mat-select formControlName="vehiculoId">
+              <mat-option [value]="null">{{ '— Sin vehículo —' | t }}</mat-option>
+              <mat-option *ngFor="let v of vehicles" [value]="v.id">{{ vehicleLabel(v) }}</mat-option>
+            </mat-select>
+            <mat-icon matPrefix>directions_car</mat-icon>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>{{ 'Descripción del vehículo' | t }}</mat-label>
+            <input matInput formControlName="vehiculoInfo" [placeholder]="'Ej: Renault Megane 2017 · 1234 ABC' | t">
+          </mat-form-field>
+        </div>
+
+        <h2>{{ 'Posiciones' | t }}</h2>
+        <div class="items-section">
+          <button mat-raised-button color="primary" type="button" (click)="addItem()">
+            <mat-icon>add</mat-icon>
+            {{ 'Agregar Posición' | t }}
+          </button>
+          <div class="items-list" *ngIf="items.length > 0">
+            <mat-card class="item-card" *ngFor="let item of items; let i = index">
+              <div class="item-info">
+                <strong class="item-desc">{{ item.descripcion }}</strong>
+                <div class="item-details">
+                  <span class="item-type">{{ item.tipo | t }}</span>
+                  <span>{{ 'Cantidad:' | t }} {{ item.cantidad }}</span>
+                  <span>{{ 'Precio Unitario:' | t }} {{ item.precioUnitario | money }}</span>
+                </div>
+              </div>
+              <div class="item-side">
+                <span class="item-subtotal">{{ item.subtotal | money }}</span>
+                <button mat-icon-button color="warn" type="button" (click)="removeItem(i)" [matTooltip]="'Eliminar' | t">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </div>
+            </mat-card>
+          </div>
+        </div>
+
+        <h2>{{ 'Totales' | t }}</h2>
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Subtotal' | t }}</mat-label>
+            <input matInput [value]="subtotal | money" disabled>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Impuestos' | t }}</mat-label>
+            <input matInput [value]="impuestos | money" disabled>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Descuento' | t }}</mat-label>
+            <input matInput formControlName="descuento" type="number" min="0">
+            <span matPrefix>€</span>
+            <mat-error>{{ getErrorMessage('descuento') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'Total' | t }}</mat-label>
+            <input matInput [value]="total | money" disabled>
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>{{ 'Notas' | t }}</mat-label>
+          <textarea matInput formControlName="notas" rows="3" [placeholder]="'Condiciones, validez, forma de pago...' | t"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-button type="button" (click)="cancel()">{{ 'Cancelar' | t }}</button>
+        <button mat-stroked-button color="primary" type="button" (click)="printQuote()">
+          <mat-icon>print</mat-icon>
+          {{ 'Guardar e Imprimir' | t }}
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="quoteForm.invalid">
+          <mat-icon>save</mat-icon>
+          {{ isEditMode ? ('Actualizar' | t) : ('Guardar' | t) }}
+        </button>
+      </mat-card-actions>
+    </form>
+  </mat-card>
+</div>

@@ -5,11 +5,30 @@ import { InvoiceFormComponent } from './components/invoice-form/invoice-form.com
 import { InvoiceDetailComponent } from './components/invoice-detail/invoice-detail.component';
 import { VerifactuSandboxComponent } from './components/verifactu-sandbox/verifactu-sandbox.component';
 import { PaymentsListComponent } from './components/payments-list/payments-list.component';
+import { QuoteListComponent } from './components/quote-list/quote-list.component';
+import { QuoteFormComponent } from './components/quote-form/quote-form.component';
+import { QuoteDetailComponent } from './components/quote-detail/quote-detail.component';
 
 const routes: Routes = [
   {
     path: '',
     component: InvoiceListComponent
+  },
+  {
+    path: 'cotizaciones',
+    component: QuoteListComponent
+  },
+  {
+    path: 'cotizaciones/new',
+    component: QuoteFormComponent
+  },
+  {
+    path: 'cotizaciones/:id/edit',
+    component: QuoteFormComponent
+  },
+  {
+    path: 'cotizaciones/:id',
+    component: QuoteDetailComponent
   },
   {
     path: 'new',

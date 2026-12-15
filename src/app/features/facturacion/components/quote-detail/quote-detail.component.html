@@ -1,0 +1,224 @@
+<div class="quote-detail-container" *ngIf="!isLoading; else loading">
+  <div class="header-section no-print">
+    <div class="header-content">
+      <button mat-button (click)="router.navigate(['/facturacion/cotizaciones'])">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+      <h1>{{ 'Presupuesto' | t }} {{ quote?.numeroCotizacion }}</h1>
+    </div>
+    <div class="header-actions">
+      <button mat-raised-button color="primary" (click)="printQuote()">
+        <mat-icon>print</mat-icon>
+        {{ 'Imprimir' | t }}
+      </button>
+      <button mat-raised-button color="accent" (click)="sendWhatsApp()">
+        <mat-icon>send</mat-icon>
+        {{ 'Enviar' | t }}
+      </button>
+      <button mat-raised-button color="primary" (click)="editQuote()">
+        <mat-icon>edit</mat-icon>
+        {{ 'Editar' | t }}
+      </button>
+      <button mat-raised-button color="warn" (click)="convertToInvoice()">
+        <mat-icon>receipt_long</mat-icon>
+        {{ 'Convertir en factura' | t }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Printable Quote Template - Always in Spanish -->
+  <div class="printable-quote" *ngIf="quote">
+    <div class="quote-header">
+      <div class="company-info">
+        <img src="favicon.ico" alt="Logo" class="company-logo">
+        <div class="company-details">
+          <h3>HOLAMOTOR S.L.U.</h3>
+          <p>CIF B05727524</p>
+          <p>C/Barranquet 3 bj 2, Villajoyosa, 03570</p>
+          <p>Tel: 865741988</p>
+        </div>
+      </div>
+      <div class="quote-title">
+        <h1>PRESUPUESTO</h1>
+      </div>
+    </div>
+
+    <div class="quote-meta">
+      <div class="client-info">
+        <h3>CLIENTE</h3>
+        <p *ngIf="quote.clienteNombre"><strong>{{ quote.clienteNombre }}</strong></p>
+        <p *ngIf="!quote.clienteNombre">Cliente particular</p>
+        <p *ngIf="quote.clienteTelefono">Tel: {{ quote.clienteTelefono }}</p>
+        <p *ngIf="quote.clienteEmail">{{ quote.clienteEmail }}</p>
+        <p *ngIf="quote.vehiculoInfo"><strong>Vehículo:</strong> {{ quote.vehiculoInfo }}</p>
+        <p *ngIf="quote.notas">{{ quote.notas }}</p>
+      </div>
+      <div class="quote-number">
+        <p><strong>Nº PRESUPUESTO</strong></p>
+        <p>{{ quote.numeroCotizacion }}</p>
+        <p><strong>FECHA</strong></p>
+        <p>{{ quote.fechaEmision | date:'dd/MM/yyyy' }}</p>
+        <p><strong>VÁLIDO HASTA</strong></p>
+        <p>{{ quote.fechaValidoHasta | date:'dd/MM/yyyy' }}</p>
+      </div>
+    </div>
+
+    <div class="quote-items">
+      <table class="items-table-print">
+        <thead>
+          <tr>
+            <th>DESCRIPCIÓN</th>
+            <th>CANTIDAD</th>
+            <th>PRECIO UNITARIO</th>
+            <th>IMPORTE</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of quote.items">
+            <td>{{ item.descripcion }}</td>
+            <td>{{ item.cantidad }}</td>
+            <td>{{ item.precioUnitario | money }}</td>
+            <td>{{ item.subtotal | money }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="quote-totals">
+      <div class="totals">
+        <div class="total-row">
+          <span>Subtotal</span>
+          <span>{{ quote.subtotal | money }}</span>
+        </div>
+        <div class="total-row" *ngIf="quote.impuestos">
+          <span>Impuestos</span>
+          <span>{{ quote.impuestos | money }}</span>
+        </div>
+        <div class="total-row" *ngIf="quote.descuento">
+          <span>Descuento</span>
+          <span>-{{ quote.descuento | money }}</span>
+        </div>
+        <div class="total-row final">
+          <span>Total</span>
+          <span><strong>{{ quote.total | money }}</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-footer">
+      <p class="validity-notice">Presupuesto válido hasta el {{ quote.fechaValidoHasta | date:'dd/MM/yyyy' }}. Precios con IVA incluido según tipo aplicado.</p>
+    </div>
+  </div>
+
+  <!-- Screen View (non-printable) -->
+  <div class="screen-view no-print">
+    <div class="quote-info-section">
+      <mat-card class="info-card">
+        <mat-card-header>
+          <mat-card-title>{{ 'Información del Presupuesto' | t }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="info-grid">
+            <div class="info-item">
+              <label>{{ 'Cliente:' | t }}</label>
+              <span>{{ quote?.clienteNombre || ('Sin cliente' | t) }}</span>
+            </div>
+            <div class="info-item">
+              <label>{{ 'Teléfono:' | t }}</label>
+              <span>{{ quote?.clienteTelefono || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <label>{{ 'Vehículo:' | t }}</label>
+              <span>{{ quote?.vehiculoInfo || '—' }}</span>
+            </div>
+            <div class="info-item">
+              <label>{{ 'Fecha Emisión:' | t }}</label>
+              <span>{{ quote?.fechaEmision | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="info-item">
+              <label>{{ 'Válido Hasta:' | t }}</label>
+              <span>{{ quote?.fechaValidoHasta | date:'dd/MM/yyyy' }}</span>
+            </div>
+            <div class="info-item">
+              <label>{{ 'Estado:' | t }}</label>
+              <span class="badge" [style.--badge]="getEstadoColor(quote?.estado || '')">{{ quote?.estado | t }}</span>
+            </div>
+          </div>
+          <div class="info-item" *ngIf="quote?.notas">
+            <label>{{ 'Notas:' | t }}</label>
+            <span>{{ quote?.notas }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="amounts-section">
+      <mat-card class="amounts-card">
+        <mat-card-header>
+          <mat-card-title>{{ 'Resumen de Montos' | t }}</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="amounts-grid">
+            <div class="amount-item">
+              <label>{{ 'Subtotal:' | t }}</label>
+              <span>{{ (quote?.subtotal || 0) | money }}</span>
+            </div>
+            <div class="amount-item">
+              <label>{{ 'Impuestos:' | t }}</label>
+              <span>{{ (quote?.impuestos || 0) | money }}</span>
+            </div>
+            <div class="amount-item">
+              <label>{{ 'Descuento:' | t }}</label>
+              <span>-{{ (quote?.descuento || 0) | money }}</span>
+            </div>
+            <div class="amount-item total">
+              <label>{{ 'Total:' | t }}</label>
+              <span class="total-amount">{{ (quote?.total || 0) | money }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <mat-card class="items-card" *ngIf="quote?.items?.length">
+      <mat-card-content>
+      <table mat-table [dataSource]="quote?.items || []" class="items-table">
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Descripción' | t }}</th>
+          <td mat-cell *matCellDef="let item" class="col-desc">{{ item.descripcion }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="tipo">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Tipo' | t }}</th>
+          <td mat-cell *matCellDef="let item" class="col-num">{{ item.tipo | t }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="cantidad">
+          <th mat-header-cell *matHeaderCellDef class="col-num">{{ 'Cantidad' | t }}</th>
+          <td mat-cell *matCellDef="let item" class="col-num">{{ item.cantidad }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="precioUnitario">
+          <th mat-header-cell *matHeaderCellDef class="col-num">{{ 'Precio Unitario' | t }}</th>
+          <td mat-cell *matCellDef="let item" class="col-num">{{ (item.precioUnitario || 0) | money }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="subtotal">
+          <th mat-header-cell *matHeaderCellDef class="col-num">{{ 'Subtotal' | t }}</th>
+          <td mat-cell *matCellDef="let item" class="col-num">{{ (item.subtotal || (item.cantidad * item.precioUnitario) || 0) | money }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="['descripcion', 'tipo', 'cantidad', 'precioUnitario', 'subtotal']"></tr>
+        <tr mat-row *matRowDef="let row; columns: ['descripcion', 'tipo', 'cantidad', 'precioUnitario', 'subtotal']"></tr>
+      </table>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+
+<ng-template #loading>
+  <div class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>{{ 'Cargando presupuesto...' | t }}</p>
+  </div>
+</ng-template>

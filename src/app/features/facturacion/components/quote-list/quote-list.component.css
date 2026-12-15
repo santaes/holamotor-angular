@@ -1,0 +1,13 @@
+/* Allow long client/vehicle names to wrap instead of being cut off */
+.quote-table .mat-mdc-cell {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.quote-table .mat-column-acciones {
+  white-space: nowrap;
+}
+
+.quote-table .mat-mdc-header-cell.mat-column-acciones {
+  text-align: right;
+}
