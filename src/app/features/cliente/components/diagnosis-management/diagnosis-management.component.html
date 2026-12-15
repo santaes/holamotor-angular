@@ -103,36 +103,42 @@
           <p>{{ 'No hay diagnósticos guardados' | t }}</p>
         </div>
         <div class="diagnoses-list" *ngIf="!isLoading && diagnoses.length > 0">
-          <mat-card class="diagnosis-card" *ngFor="let diagnosis of diagnoses">
-            <div class="diagnosis-header">
-              <h3>{{ diagnosis.titulo }}</h3>
-              <div class="diagnosis-actions">
-                <button mat-icon-button (click)="printDiagnosis(diagnosis)" [matTooltip]="'Imprimir' | t">
-                  <mat-icon>print</mat-icon>
-                </button>
-                <button mat-icon-button (click)="viewDiagnosis(diagnosis)">
-                  <mat-icon>visibility</mat-icon>
-                </button>
-                <button mat-icon-button color="warn" (click)="deleteDiagnosis(diagnosis.id!)">
-                  <mat-icon>delete</mat-icon>
-                </button>
+          <div class="diagnosis-item" *ngFor="let diagnosis of diagnoses">
+            <div class="diagnosis-main">
+              <div class="diagnosis-title">
+                <mat-icon>picture_as_pdf</mat-icon>
+                <strong>{{ diagnosis.titulo }}</strong>
+              </div>
+              <div class="diagnosis-details">
+                <span>{{ diagnosis.fecha | date:'dd/MM/yyyy HH:mm' }}</span>
+                <span *ngIf="diagnosis.pdfFilename"> · {{ diagnosis.pdfFilename }}</span>
+                <span *ngIf="diagnosis.clienteNombre"> · {{ diagnosis.clienteNombre }}</span>
+                <span *ngIf="diagnosis.vehiculoInfo"> · {{ diagnosis.vehiculoInfo }}</span>
+              </div>
+              <div class="diagnosis-text" *ngIf="hasExtractedText(diagnosis) && expandedDiagnoses.has(diagnosis.id!)">
+                <p class="text-preview" *ngIf="diagnosis.textoOriginal">{{ diagnosis.textoOriginal }}</p>
+                <p class="text-preview translated" *ngIf="diagnosis.textoTraducido">
+                  {{ diagnosis.textoTraducido }}
+                  <span class="print-lang" *ngIf="diagnosis.idiomaTraduccion">({{ diagnosis.idiomaTraduccion | uppercase }})</span>
+                </p>
+                <p class="text-preview" *ngIf="diagnosis.notas" style="font-style: italic">{{ diagnosis.notas }}</p>
               </div>
             </div>
-            <div class="diagnosis-info">
-              <p><strong>{{ 'Fecha:' | t }}</strong> {{ diagnosis.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
-              <p *ngIf="diagnosis.clienteNombre"><strong>{{ 'Cliente:' | t }}</strong> {{ diagnosis.clienteNombre }}</p>
-              <p *ngIf="diagnosis.vehiculoInfo"><strong>{{ 'Vehículo:' | t }}</strong> {{ diagnosis.vehiculoInfo }}</p>
-              <p *ngIf="diagnosis.idiomaTraduccion"><strong>{{ 'Traducido a:' | t }}</strong> {{ diagnosis.idiomaTraduccion }}</p>
+            <div class="diagnosis-actions">
+              <button mat-icon-button *ngIf="hasExtractedText(diagnosis)" (click)="toggleDiagnosisText(diagnosis)" [matTooltip]="'Texto extraído' | t">
+                <mat-icon>{{ expandedDiagnoses.has(diagnosis.id!) ? 'expand_less' : 'subject' }}</mat-icon>
+              </button>
+              <button mat-icon-button *ngIf="hasExtractedText(diagnosis)" (click)="printDiagnosis(diagnosis)" [matTooltip]="'Imprimir' | t">
+                <mat-icon>print</mat-icon>
+              </button>
+              <button mat-icon-button color="primary" (click)="viewDiagnosis(diagnosis)" [matTooltip]="'Ver PDF' | t">
+                <mat-icon>visibility</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" (click)="deleteDiagnosis(diagnosis.id!)">
+                <mat-icon>delete</mat-icon>
+              </button>
             </div>
-            <div class="diagnosis-preview" *ngIf="diagnosis.textoOriginal">
-              <p><strong>{{ 'Texto Original:' | t }}</strong></p>
-              <p class="text-preview">{{ diagnosis.textoOriginal | slice:0:200 }}...</p>
-            </div>
-            <div class="diagnosis-preview" *ngIf="diagnosis.textoTraducido">
-              <p><strong>{{ 'Texto Traducido:' | t }}</strong></p>
-              <p class="text-preview">{{ diagnosis.textoTraducido | slice:0:200 }}...</p>
-            </div>
-          </mat-card>
+          </div>
         </div>
       </mat-card-content>
     </mat-card>

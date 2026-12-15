@@ -58,6 +58,7 @@ export class DiagnosisManagementComponent implements OnInit {
   translatedText = '';
   selectedTargetLang = 'en';
   diagnosisToPrint: CarDiagnosis | null = null;
+  expandedDiagnoses = new Set<number>();
 
   constructor(
     private fb: FormBuilder,
@@ -342,7 +343,21 @@ export class DiagnosisManagementComponent implements OnInit {
   }
 
   viewDiagnosis(diagnosis: CarDiagnosis): void {
-    // Could open a dialog to view the diagnosis details
-    window.open(diagnosis.pdfUrl, '_blank');
+    if (diagnosis.pdfUrl) {
+      window.open(diagnosis.pdfUrl, '_blank');
+    }
+  }
+
+  hasExtractedText(diagnosis: CarDiagnosis): boolean {
+    return !!(diagnosis.textoOriginal || diagnosis.textoTraducido);
+  }
+
+  toggleDiagnosisText(diagnosis: CarDiagnosis): void {
+    const id = diagnosis.id!;
+    if (this.expandedDiagnoses.has(id)) {
+      this.expandedDiagnoses.delete(id);
+    } else {
+      this.expandedDiagnoses.add(id);
+    }
   }
 }
