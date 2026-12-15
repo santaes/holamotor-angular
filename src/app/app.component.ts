@@ -22,6 +22,7 @@ interface MenuItem {
   icon: string;
   label: string;
   route: string;
+  exclude?: string[];
 }
 
 @Component({
@@ -52,7 +53,8 @@ export class AppComponent implements OnDestroy {
     { icon: 'build_circle', label: 'Órdenes de Reparación', route: '/ordenes' },
     { icon: 'schedule', label: 'Horas de mecánicos', route: '/horas-mecanicos' },
     { icon: 'inventory_2', label: 'Inventario', route: '/inventario' },
-    { icon: 'receipt_long', label: 'Facturación', route: '/facturacion' },
+    { icon: 'request_quote', label: 'Presupuestos', route: '/facturacion/cotizaciones' },
+    { icon: 'receipt_long', label: 'Facturación', route: '/facturacion', exclude: ['/facturacion/cotizaciones'] },
     { icon: 'event', label: 'Citas', route: '/citas' },
     { icon: 'calendar_month', label: 'Google Calendar', route: '/calendar' },
     { icon: 'settings', label: 'Configuración', route: '/configuracion' }
@@ -107,7 +109,7 @@ export class AppComponent implements OnDestroy {
   }
 
   get currentSection(): MenuItem {
-    return this.menuItems.find(item => this.isActive(item.route)) ?? this.menuItems[0];
+    return this.menuItems.find(item => this.isActive(item)) ?? this.menuItems[0];
   }
 
   get currentAction(): string {
@@ -155,8 +157,11 @@ export class AppComponent implements OnDestroy {
     }
   }
 
-  isActive(route: string): boolean {
-    return this.currentRoute === route || this.currentRoute.startsWith(route + '/');
+  isActive(item: MenuItem): boolean {
+    const path = this.currentRoute.split('?')[0];
+    const matches = path === item.route || path.startsWith(item.route + '/');
+    const excluded = item.exclude?.some(prefix => path === prefix || path.startsWith(prefix + '/')) ?? false;
+    return matches && !excluded;
   }
 
   ngOnDestroy(): void {

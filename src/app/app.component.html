@@ -20,7 +20,7 @@
         *ngFor="let item of menuItems"
         class="nav-item"
         [routerLink]="item.route"
-        [class.active]="isActive(item.route)"
+        [class.active]="isActive(item)"
         [matTooltip]="isCollapsed ? item.label : ''"
         matTooltipPosition="right">
         <mat-icon>{{ item.icon }}</mat-icon>
