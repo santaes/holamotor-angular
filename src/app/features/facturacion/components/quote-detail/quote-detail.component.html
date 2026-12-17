@@ -156,6 +156,10 @@
       <mat-card class="amounts-card">
         <mat-card-header>
           <mat-card-title>{{ 'Resumen de Montos' | t }}</mat-card-title>
+          <span class="spacer"></span>
+          <button mat-icon-button *ngIf="!editingTotals" (click)="startEditTotals()" [matTooltip]="'Editar' | t">
+            <mat-icon>edit</mat-icon>
+          </button>
         </mat-card-header>
         <mat-card-content>
           <div class="amounts-grid">
@@ -165,16 +169,26 @@
             </div>
             <div class="amount-item">
               <label>{{ 'Impuestos:' | t }}</label>
-              <span>{{ (quote?.impuestos || 0) | money }}</span>
+              <mat-form-field *ngIf="editingTotals" appearance="outline" class="amount-input">
+                <input matInput type="number" [(ngModel)]="editImpuestos" min="0" step="0.01">
+              </mat-form-field>
+              <span *ngIf="!editingTotals">{{ (quote?.impuestos || 0) | money }}</span>
             </div>
             <div class="amount-item">
               <label>{{ 'Descuento:' | t }}</label>
-              <span>-{{ (quote?.descuento || 0) | money }}</span>
+              <mat-form-field *ngIf="editingTotals" appearance="outline" class="amount-input">
+                <input matInput type="number" [(ngModel)]="editDescuento" min="0" step="0.01">
+              </mat-form-field>
+              <span *ngIf="!editingTotals">-{{ (quote?.descuento || 0) | money }}</span>
             </div>
             <div class="amount-item total">
               <label>{{ 'Total:' | t }}</label>
-              <span class="total-amount">{{ (quote?.total || 0) | money }}</span>
+              <span class="total-amount">{{ (editingTotals ? editTotal : (quote?.total || 0)) | money }}</span>
             </div>
+          </div>
+          <div class="totals-actions" *ngIf="editingTotals">
+            <button mat-button type="button" (click)="cancelEditTotals()">{{ 'Cancelar' | t }}</button>
+            <button mat-raised-button color="primary" type="button" (click)="saveTotals()">{{ 'Guardar' | t }}</button>
           </div>
         </mat-card-content>
       </mat-card>

@@ -178,6 +178,77 @@ describe('QuoteDetailComponent', () => {
     });
   });
 
+  describe('totals editing', () => {
+    beforeEach(() => {
+      component.quote = { ...sampleQuote };
+    });
+
+    it('startEditTotals should populate fields from the quote', () => {
+      component.startEditTotals();
+      expect(component.editingTotals).toBe(true);
+      expect(component.editImpuestos).toBe(42);
+      expect(component.editDescuento).toBe(0);
+    });
+
+    it('editTotal should compute subtotal + impuestos - descuento', () => {
+      component.quote = { ...sampleQuote, subtotal: 200, impuestos: 42, descuento: 10, total: 232 };
+      component.startEditTotals();
+      component.editImpuestos = 50;
+      component.editDescuento = 20;
+      expect(component.editTotal).toBe(230);
+    });
+
+    it('editTotal should never go below zero', () => {
+      component.startEditTotals();
+      component.editImpuestos = 0;
+      component.editDescuento = 9999;
+      expect(component.editTotal).toBe(0);
+    });
+
+    it('cancelEditTotals should exit edit mode', () => {
+      component.startEditTotals();
+      component.cancelEditTotals();
+      expect(component.editingTotals).toBe(false);
+    });
+
+    it('saveTotals should persist recalculated totals and reload', () => {
+      component.startEditTotals();
+      component.editImpuestos = 50;
+      component.editDescuento = 20;
+      component.saveTotals();
+      const [id, saved] = mockBillingService.updateQuote.mock.calls[0];
+      expect(id).toBe(3);
+      expect(saved.impuestos).toBe(50);
+      expect(saved.descuento).toBe(20);
+      // subtotal 200 + 50 - 20 = 230
+      expect(saved.total).toBe(230);
+      expect(component.editingTotals).toBe(false);
+      expect(mockSnackBar.open).toHaveBeenCalled();
+    });
+
+    it('saveTotals should clamp negative discount to zero', () => {
+      component.startEditTotals();
+      component.editDescuento = -5;
+      component.saveTotals();
+      const [, saved] = mockBillingService.updateQuote.mock.calls[0];
+      expect(saved.descuento).toBe(0);
+    });
+
+    it('saveTotals should do nothing without a quote id', () => {
+      component.quote = { ...sampleQuote, id: undefined };
+      component.saveTotals();
+      expect(mockBillingService.updateQuote).not.toHaveBeenCalled();
+    });
+
+    it('saveTotals should show an error snackbar on failure', () => {
+      mockBillingService.updateQuote.mockReturnValue(throwError(() => new Error('fail')));
+      component.startEditTotals();
+      component.saveTotals();
+      expect(mockSnackBar.open).toHaveBeenCalled();
+      expect(component.editingTotals).toBe(true);
+    });
+  });
+
   describe('convertToInvoice', () => {
     it('should convert the quote and navigate to the invoice', () => {
       component.quote = sampleQuote;

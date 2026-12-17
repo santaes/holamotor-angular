@@ -1,4 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MoneyPipe } from '../../../../core/pipes/money.pipe';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MatCardModule } from '@angular/material/card';
@@ -6,6 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { CommonModule } from '@angular/common';
@@ -21,11 +24,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   selector: 'app-quote-detail',
   standalone: true,
   imports: [CommonModule,
+    FormsModule,
     MatCardModule,
     MatIconModule,
     MatProgressSpinnerModule,
     MatTableModule,
     MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
     MatTooltipModule,
     TranslatePipe,
     MoneyPipe],
@@ -36,6 +42,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 export class QuoteDetailComponent implements OnInit {
   quote: Quote | null = null;
   isLoading = true;
+  editingTotals = false;
+  editImpuestos = 0;
+  editDescuento = 0;
 
   constructor(
     private route: ActivatedRoute,
@@ -190,6 +199,40 @@ export class QuoteDetailComponent implements OnInit {
       },
       error: (error) => {
         console.error('Error updating quote items:', error);
+        this.snackBar.open(t('Error al actualizar presupuesto'), t('Cerrar'), { duration: 3000 });
+      }
+    });
+  }
+
+  get editTotal(): number {
+    const subtotal = this.quote?.subtotal || 0;
+    return Math.max(0, Math.round((subtotal + this.editImpuestos - this.editDescuento) * 100) / 100);
+  }
+
+  startEditTotals(): void {
+    this.editImpuestos = this.quote?.impuestos || 0;
+    this.editDescuento = this.quote?.descuento || 0;
+    this.editingTotals = true;
+  }
+
+  cancelEditTotals(): void {
+    this.editingTotals = false;
+  }
+
+  saveTotals(): void {
+    if (!this.quote?.id) return;
+    const impuestos = Math.round(this.editImpuestos * 100) / 100;
+    const descuento = Math.max(0, Math.round(this.editDescuento * 100) / 100);
+    const total = Math.max(0, Math.round(((this.quote.subtotal || 0) + impuestos - descuento) * 100) / 100);
+    const updated: Quote = { ...this.quote, impuestos, descuento, total };
+    this.billingService.updateQuote(this.quote.id, updated).subscribe({
+      next: () => {
+        this.editingTotals = false;
+        this.loadQuote(this.quote!.id!);
+        this.snackBar.open(t('Totales actualizados'), t('Cerrar'), { duration: 2000 });
+      },
+      error: (error) => {
+        console.error('Error updating quote totals:', error);
         this.snackBar.open(t('Error al actualizar presupuesto'), t('Cerrar'), { duration: 3000 });
       }
     });

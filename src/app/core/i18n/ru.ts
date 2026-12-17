@@ -859,5 +859,6 @@ export const ru: Record<string, string> = {
   "Cargando presupuesto...": "Загрузка сметы...",
   "Cargando presupuestos...": "Загрузка смет...",
   "¿Eliminar este presupuesto?": "Удалить эту смету?",
-  "¿Eliminar esta posición del presupuesto?": "Удалить эту позицию из сметы?"
+  "¿Eliminar esta posición del presupuesto?": "Удалить эту позицию из сметы?",
+  "Totales actualizados": "Итоги обновлены"
 };

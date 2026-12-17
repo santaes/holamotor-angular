@@ -203,6 +203,30 @@
   overflow-wrap: break-word;
 }
 
+.amounts-card mat-card-header {
+  display: flex;
+  align-items: center;
+}
+
+.amounts-card .spacer {
+  flex: 1;
+}
+
+.amount-input {
+  width: 100%;
+}
+
+.amount-input .mat-mdc-form-field-subscript-wrapper {
+  display: none;
+}
+
+.totals-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
 .items-actions {
   display: flex;
   justify-content: flex-end;

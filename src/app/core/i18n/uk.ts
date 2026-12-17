@@ -859,5 +859,6 @@ export const uk: Record<string, string> = {
   "Cargando presupuesto...": "Завантаження кошторису...",
   "Cargando presupuestos...": "Завантаження кошторисів...",
   "¿Eliminar este presupuesto?": "Видалити цей кошторис?",
-  "¿Eliminar esta posición del presupuesto?": "Видалити цю позицію з кошторису?"
+  "¿Eliminar esta posición del presupuesto?": "Видалити цю позицію з кошторису?",
+  "Totales actualizados": "Підсумки оновлено"
 };
