@@ -860,5 +860,10 @@ export const ru: Record<string, string> = {
   "Cargando presupuestos...": "Загрузка смет...",
   "¿Eliminar este presupuesto?": "Удалить эту смету?",
   "¿Eliminar esta posición del presupuesto?": "Удалить эту позицию из сметы?",
-  "Totales actualizados": "Итоги обновлены"
+  "Totales actualizados": "Итоги обновлены",
+  "Buscar presupuesto...": "Поиск сметы...",
+  "Ordenar por": "Сортировать по",
+  "No hay presupuestos que coincidan": "Нет смет по запросу",
+  "No hay presupuestos para este cliente": "У этого клиента нет смет",
+  "Presupuestos del Cliente": "Сметы клиента"
 };

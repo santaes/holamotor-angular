@@ -860,5 +860,10 @@ export const uk: Record<string, string> = {
   "Cargando presupuestos...": "Завантаження кошторисів...",
   "¿Eliminar este presupuesto?": "Видалити цей кошторис?",
   "¿Eliminar esta posición del presupuesto?": "Видалити цю позицію з кошторису?",
-  "Totales actualizados": "Підсумки оновлено"
+  "Totales actualizados": "Підсумки оновлено",
+  "Buscar presupuesto...": "Пошук кошторису...",
+  "Ordenar por": "Сортувати за",
+  "No hay presupuestos que coincidan": "Немає кошторисів за запитом",
+  "No hay presupuestos para este cliente": "У цього клієнта немає кошторисів",
+  "Presupuestos del Cliente": "Кошториси клієнта"
 };

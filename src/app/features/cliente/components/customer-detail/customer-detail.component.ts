@@ -17,7 +17,10 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
+import { MoneyPipe } from '../../../../core/pipes/money.pipe';
 import { PdfUploadComponent } from '../../../../core/components/pdf-upload/pdf-upload.component';
+import { BillingService } from '../../../facturacion/services/billing.service';
+import { Quote } from '../../../facturacion/models/billing.model';
 
 @Component({
   selector: 'app-customer-detail',
@@ -32,6 +35,7 @@ import { PdfUploadComponent } from '../../../../core/components/pdf-upload/pdf-u
     MatTableModule,
     MatTooltipModule,
     TranslatePipe,
+    MoneyPipe,
     MatProgressSpinnerModule,
     PdfUploadComponent],
   templateUrl: './customer-detail.component.html',
@@ -43,6 +47,7 @@ export class CustomerDetailComponent implements OnInit {
   vehicles: Vehicle[] = [];
   communications: Communication[] = [];
   documents: Document[] = [];
+  quotes: Quote[] = [];
   isLoading = true;
   selectedTab = 0;
 
@@ -50,6 +55,7 @@ export class CustomerDetailComponent implements OnInit {
     private route: ActivatedRoute,
     public router: Router,
     private customerService: CustomerService,
+    private billingService: BillingService,
     private snackBar: MatSnackBar,
     private dialog: MatDialog
   ) {}
@@ -105,6 +111,23 @@ export class CustomerDetailComponent implements OnInit {
         console.error('Error loading documents:', error);
       }
     });
+
+    this.billingService.getQuotes().subscribe({
+      next: (quotes) => {
+        this.quotes = quotes
+          .filter(q => q.clienteId === id)
+          .sort((a, b) => new Date(b.fechaEmision).getTime() - new Date(a.fechaEmision).getTime());
+      },
+      error: (error) => {
+        console.error('Error loading quotes:', error);
+      }
+    });
+  }
+
+  viewQuote(id: number | undefined): void {
+    if (id !== undefined) {
+      this.router.navigate(['/facturacion/cotizaciones', id]);
+    }
   }
 
   editCustomer(): void {
@@ -175,6 +198,17 @@ export class CustomerDetailComponent implements OnInit {
 
   getEstadoColor(estado: string): string {
     return estado === 'Activo' ? '#4caf50' : '#f44336';
+  }
+
+  getQuoteEstadoColor(estado: string): string {
+    switch (estado) {
+      case 'Borrador': return '#9e9e9e';
+      case 'Enviada': return '#2196f3';
+      case 'Aceptada': return '#4caf50';
+      case 'Rechazada': return '#f44336';
+      case 'Expirada': return '#ff9800';
+      default: return '#999';
+    }
   }
 
   getCommIcon(tipo: string): string {

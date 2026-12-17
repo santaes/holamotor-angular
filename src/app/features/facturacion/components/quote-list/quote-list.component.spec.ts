@@ -68,19 +68,74 @@ describe('QuoteListComponent', () => {
     });
   });
 
-  describe('sortedQuotes', () => {
+  describe('displayedQuotes', () => {
     beforeEach(() => {
       component.quotes = sampleQuotes;
     });
 
-    it('should sort quotes newest first', () => {
-      expect(component.sortedQuotes.map(q => q.id)).toEqual([2, 3, 1]);
+    it('should sort quotes newest first by default', () => {
+      expect(component.displayedQuotes.map(q => q.id)).toEqual([2, 3, 1]);
     });
 
     it('should not mutate the original quotes array', () => {
       const original = [...component.quotes];
-      component.sortedQuotes;
+      component.displayedQuotes;
       expect(component.quotes).toEqual(original);
+    });
+
+    it('should filter by numeroCotizacion', () => {
+      component.searchText = 'COT-2026-003';
+      expect(component.displayedQuotes.map(q => q.id)).toEqual([3]);
+    });
+
+    it('should filter by clienteNombre case-insensitively', () => {
+      component.quotes = [
+        makeQuote(1, '2026-01-10', { clienteNombre: 'Maria Garcia' }),
+        makeQuote(2, '2026-01-11', { clienteNombre: 'John Smith' })
+      ];
+      component.searchText = 'maria';
+      expect(component.displayedQuotes.map(q => q.id)).toEqual([1]);
+    });
+
+    it('should filter by vehiculoInfo', () => {
+      component.quotes = [
+        makeQuote(1, '2026-01-10', { vehiculoInfo: 'Seat Leon 2020' }),
+        makeQuote(2, '2026-01-11', { vehiculoInfo: 'Ford Focus' })
+      ];
+      component.searchText = 'focus';
+      expect(component.displayedQuotes.map(q => q.id)).toEqual([2]);
+    });
+
+    it('should return all quotes when search is blank', () => {
+      component.searchText = '   ';
+      expect(component.displayedQuotes.length).toBe(3);
+    });
+
+    it('should sort by total ascending and descending', () => {
+      component.quotes = [
+        makeQuote(1, '2026-01-10', { total: 300 }),
+        makeQuote(2, '2026-01-11', { total: 100 }),
+        makeQuote(3, '2026-01-12', { total: 200 })
+      ];
+      component.setSortField('total');
+      expect(component.displayedQuotes.map(q => q.total)).toEqual([300, 200, 100]);
+      component.toggleSortDirection();
+      expect(component.displayedQuotes.map(q => q.total)).toEqual([100, 200, 300]);
+    });
+
+    it('should sort by numeroCotizacion ascending by default', () => {
+      component.setSortField('numeroCotizacion');
+      expect(component.sortDirection).toBe('asc');
+      expect(component.displayedQuotes.map(q => q.numeroCotizacion)).toEqual([
+        'COT-2026-001', 'COT-2026-002', 'COT-2026-003'
+      ]);
+    });
+
+    it('setSortField should toggle direction when the same field is picked', () => {
+      component.setSortField('total');
+      expect(component.sortDirection).toBe('desc');
+      component.setSortField('total');
+      expect(component.sortDirection).toBe('asc');
     });
   });
 
