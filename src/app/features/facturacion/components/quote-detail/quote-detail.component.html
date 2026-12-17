@@ -90,23 +90,19 @@
           <span>Subtotal</span>
           <span>{{ quote.subtotal | money }}</span>
         </div>
-        <div class="total-row" *ngIf="quote.impuestos">
-          <span>Impuestos</span>
-          <span>{{ quote.impuestos | money }}</span>
-        </div>
+
         <div class="total-row" *ngIf="quote.descuento">
           <span>Descuento</span>
           <span>-{{ quote.descuento | money }}</span>
         </div>
         <div class="total-row final">
-          <span>Total</span>
-          <span><strong>{{ quote.total | money }}</strong></span>
+          <span><strong>Total: {{ quote.total | money }}</strong></span>
         </div>
       </div>
     </div>
 
     <div class="quote-footer">
-      <p class="validity-notice">Presupuesto válido hasta el {{ quote.fechaValidoHasta | date:'dd/MM/yyyy' }}. Precios con IVA incluido según tipo aplicado.</p>
+      <p class="validity-notice">Presupuesto válido hasta el {{ quote.fechaValidoHasta | date:'dd/MM/yyyy' }}. Precios con IVA de 21% incluido.</p>
     </div>
   </div>
 
