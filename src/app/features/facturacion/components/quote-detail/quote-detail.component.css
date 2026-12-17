@@ -203,6 +203,16 @@
   overflow-wrap: break-word;
 }
 
+.items-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.items-table .mat-column-acciones {
+  width: 90px;
+}
+
 /* Print styles */
 @media print {
   .no-print {
