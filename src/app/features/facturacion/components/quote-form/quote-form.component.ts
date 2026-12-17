@@ -14,7 +14,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Subscription } from 'rxjs';
-import { Quote, QuoteItem } from '../../models/billing.model';
+import { InvoiceItem, Quote, QuoteItem } from '../../models/billing.model';
 import { BillingService } from '../../services/billing.service';
 import { StorageService } from '../../../../core/services/storage.service';
 import { SettingsService } from '../../../../core/services/settings.service';
@@ -207,6 +207,30 @@ export class QuoteFormComponent implements OnInit, OnDestroy {
         this.items = [...this.items, quoteItem];
         this.recalculateTotals();
         this.snackBar.open(t('Posición agregada'), t('Cerrar'), { duration: 2000 });
+      }
+    });
+  }
+
+  editItem(index: number): void {
+    const item = this.items[index];
+    if (!item) return;
+    const dialogRef = this.dialog.open(InvoiceItemDialogComponent, {
+      width: '560px',
+      maxWidth: '95vw',
+      data: item
+    });
+
+    dialogRef.afterClosed().subscribe((updated: InvoiceItem) => {
+      if (updated) {
+        const items = [...this.items];
+        items[index] = {
+          ...updated,
+          id: item.id,
+          subtotal: updated.cantidad * updated.precioUnitario
+        };
+        this.items = items;
+        this.recalculateTotals();
+        this.snackBar.open(t('Posición actualizada'), t('Cerrar'), { duration: 2000 });
       }
     });
   }

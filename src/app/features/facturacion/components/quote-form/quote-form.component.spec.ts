@@ -128,6 +128,37 @@ describe('QuoteFormComponent', () => {
       expect(component.total).toBe(48.4);
     });
 
+    it('editItem should open the dialog prefilled and replace the item on save', () => {
+      component.items = [
+        { id: 1, descripcion: 'Rotula suspensión', cantidad: 2, precioUnitario: 0, subtotal: 0, tipo: 'Parte' },
+        { id: 2, descripcion: 'Brazo oscilante', cantidad: 2, precioUnitario: 10, subtotal: 20, tipo: 'Parte' }
+      ];
+      const original = component.items[0];
+      mockDialog.open.mockReturnValue({
+        afterClosed: () => of({ descripcion: 'Rotula suspensión', cantidad: 2, precioUnitario: 15.5, tipo: 'Parte' })
+      });
+      component.editItem(0);
+      expect(mockDialog.open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ data: original })
+      );
+      expect(component.items.length).toBe(2);
+      expect(component.items[0].precioUnitario).toBe(15.5);
+      expect(component.items[0].subtotal).toBe(31);
+      expect(component.items[0].id).toBe(1);
+      expect(component.items[1].descripcion).toBe('Brazo oscilante');
+      expect(component.subtotal).toBe(51);
+    });
+
+    it('editItem should keep the item when the dialog is cancelled', () => {
+      component.items = [
+        { id: 1, descripcion: 'A', cantidad: 1, precioUnitario: 10, subtotal: 10, tipo: 'Servicio' }
+      ];
+      mockDialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
+      component.editItem(0);
+      expect(component.items[0].precioUnitario).toBe(10);
+    });
+
     it('removeItem should remove the item when confirmed', () => {
       jest.spyOn(window, 'confirm').mockReturnValue(true);
       component.items = [

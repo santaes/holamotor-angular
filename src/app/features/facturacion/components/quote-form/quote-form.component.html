@@ -111,6 +111,9 @@
               </div>
               <div class="item-side">
                 <span class="item-subtotal">{{ item.subtotal | money }}</span>
+                <button mat-icon-button color="primary" type="button" (click)="editItem(i)" [matTooltip]="'Editar' | t">
+                  <mat-icon>edit</mat-icon>
+                </button>
                 <button mat-icon-button color="warn" type="button" (click)="removeItem(i)" [matTooltip]="'Eliminar' | t">
                   <mat-icon>delete</mat-icon>
                 </button>
