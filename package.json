@@ -59,6 +59,7 @@
     "glob": "^14.0.2",
     "minimatch": "^11.0.1",
     "http-proxy-middleware": "4.2.2",
-    "terser": "5.51.4"
+    "terser": "5.51.4",
+    "unzipper": "0.12.5"
   }
 }
